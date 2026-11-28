@@ -1,0 +1,3216 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalendarz Adwentowy – Peoplemas 2026 | Aviva Services Excellence Centre (ASEC)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --aviva-yellow: #FFD900;
+            --aviva-blue: #004FB6;
+            --aviva-navy: #002F73;
+            --pine-deep: #174638;
+            --pine-mid: #1F5746;
+            --pine-soft: #26413A;
+            --burgundy: #8E1F2F;
+            --gold-warm: #E5B94C;
+            --cream: #FFFDF8;
+            --ink: #1F2933;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: #FFFDF8;
+            background:
+                radial-gradient(circle at 16% 10%, rgba(229, 185, 76, 0.22) 0%, transparent 40%),
+                radial-gradient(circle at 86% 16%, rgba(142, 31, 47, 0.28) 0%, transparent 42%),
+                radial-gradient(circle at 50% 88%, rgba(229, 185, 76, 0.14) 0%, transparent 48%),
+                linear-gradient(155deg, #174638 0%, #1F5746 48%, #26413A 100%);
+            background-attachment: fixed;
+            overflow-x: hidden;
+        }
+
+        /* Warstwy dekoracyjne - NIGDY nie blokują kliknięć */
+        #snow-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10010;
+        }
+
+        .lights-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 34px;
+            z-index: 35;
+            pointer-events: none;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            padding: 0 10px;
+        }
+
+        .lights-wire {
+            position: absolute;
+            top: -8px;
+            left: -2%;
+            width: 104%;
+            height: 18px;
+            border-bottom: 2px solid rgba(229, 185, 76, 0.45);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .bulb {
+            width: 10px;
+            height: 15px;
+            border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+            margin-top: 6px;
+            pointer-events: none;
+            animation: bulbGlow 2.1s infinite ease-in-out alternate;
+        }
+        .bulb-warm { background: #FDE68A; box-shadow: 0 0 12px rgba(253, 230, 138, 0.9); animation-delay: 0s; }
+        .bulb-gold { background: #E5B94C; box-shadow: 0 0 12px rgba(229, 185, 76, 0.9); animation-delay: 0.45s; }
+        .bulb-crimson { background: #E11D48; box-shadow: 0 0 11px rgba(225, 29, 72, 0.85); animation-delay: 0.9s; }
+        .bulb-emerald { background: #6EE7B7; box-shadow: 0 0 10px rgba(110, 231, 183, 0.8); animation-delay: 1.35s; }
+
+        @keyframes bulbGlow {
+            0% { opacity: 0.5; transform: scale(0.92); }
+            100% { opacity: 1; transform: scale(1.08); }
+        }
+
+        /* Kafelek Ciekawskiego Elfa */
+        #peek-zone {
+            position: relative;
+            z-index: 60;
+            pointer-events: auto;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        #peek-zone:hover {
+            transform: translateY(-2px);
+            border-color: #004FB6;
+            box-shadow: 0 10px 24px -6px rgba(0, 79, 182, 0.28);
+        }
+        #peeking-elf-btn {
+            position: relative;
+            z-index: 62;
+            pointer-events: auto;
+            cursor: pointer;
+        }
+
+        /* Kafelki-prezenty kalendarza */
+        .door-card {
+            position: relative;
+            z-index: 12;
+            pointer-events: auto;
+            width: 100%;
+            min-height: 176px;
+            padding: 16px;
+            border-radius: 20px;
+            border: 2px solid rgba(229, 185, 76, 0.75);
+            color: #FFFDF8;
+            box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .door-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 12px;
+            transform: translateX(-50%);
+            background: rgba(229, 185, 76, 0.16);
+            pointer-events: none;
+        }
+
+        .door-card::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 44%;
+            height: 12px;
+            background: rgba(229, 185, 76, 0.14);
+            pointer-events: none;
+        }
+
+        .tile-crimson { background: linear-gradient(155deg, #8E1F2F 0%, #6E1624 100%); }
+        .tile-pine { background: linear-gradient(155deg, #1E5B47 0%, #143F31 100%); }
+        .tile-navy { background: linear-gradient(155deg, #003E8F 0%, #002861 100%); }
+        .tile-gold { background: linear-gradient(155deg, #A47218 0%, #7C530E 100%); }
+
+        .door-card.is-weekend {
+            background: linear-gradient(155deg, #2D4A53 0%, #1E353D 100%);
+            border-color: rgba(229, 185, 76, 0.85);
+        }
+
+        .door-card.is-opened {
+            background: linear-gradient(155deg, #FFFDF8 0%, #F4EFE4 100%);
+            color: #1F2933;
+            border-color: #E5B94C;
+        }
+        .door-card.is-opened::before { background: rgba(142, 31, 47, 0.08); }
+        .door-card.is-opened::after { background: rgba(229, 185, 76, 0.16); }
+
+        .door-card.is-finale {
+            background: linear-gradient(145deg, #9C1F32 0%, #781728 52%, #00357B 100%);
+            border-color: #FFD900;
+            color: #FFFDF8;
+        }
+
+        .door-card.is-ooo {
+            background: linear-gradient(145deg, #FCF6E3 0%, #F6E6BA 100%);
+            color: #1F2933;
+            border: 2.5px solid #E5B94C;
+        }
+
+        .door-card:hover:not(.is-locked) {
+            transform: translateY(-5px) scale(1.015);
+            border-color: #FFD900;
+            box-shadow: 0 18px 34px -8px rgba(0, 0, 0, 0.5), 0 0 18px rgba(229, 185, 76, 0.45);
+        }
+
+        .door-card.is-locked {
+            opacity: 0.62;
+            filter: grayscale(0.35);
+            cursor: not-allowed;
+        }
+
+        /* Zaspa i Psotny Elf-biegacz */
+        .bottom-snowbank {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 22px;
+            background: linear-gradient(180deg, rgba(255, 253, 248, 0.2), rgba(255, 253, 248, 0.92));
+            border-top: 2px solid rgba(255, 253, 248, 0.65);
+            z-index: 25;
+            pointer-events: none;
+        }
+
+        #runner-elf {
+            position: fixed;
+            bottom: 4px;
+            left: -130px;
+            z-index: 28;
+            background: transparent;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            pointer-events: auto;
+        }
+
+        @keyframes elfRunBob {
+            0%, 100% { transform: translateY(0) rotate(-2deg); }
+            50% { transform: translateY(-7px) rotate(3deg); }
+        }
+        .runner-bob { animation: elfRunBob 0.45s infinite ease-in-out; }
+
+        @keyframes elfFlip {
+            0% { transform: translateY(0) rotate(0deg) scale(1); }
+            50% { transform: translateY(-38px) rotate(180deg) scale(1.2); }
+            100% { transform: translateY(0) rotate(360deg) scale(1); }
+        }
+        .runner-flip { animation: elfFlip 0.65s ease; }
+
+        /* Wyskakujący Elf w prawym dolnym rogu */
+        #popup-elf {
+            position: fixed;
+            bottom: 18px;
+            right: 16px;
+            z-index: 45;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            transform: translateY(155%);
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: auto;
+        }
+        #popup-elf.visible { transform: translateY(0); }
+
+        /* Animacje dla 21 grudnia (ognisko & kula) */
+        @keyframes flamePulse {
+            0%, 100% { transform: scaleY(1) rotate(-2deg); }
+            50% { transform: scaleY(1.14) rotate(2deg); }
+        }
+        .flame-anim { transform-origin: center bottom; animation: flamePulse 0.75s infinite alternate; }
+
+        @keyframes sparkFloat {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-44px) scale(0.4); opacity: 0; }
+        }
+        .spark-dot { animation: sparkFloat 1.7s infinite ease-out; }
+
+        @keyframes globeShake {
+            0%, 100% { transform: rotate(0deg); }
+            20% { transform: rotate(-11deg); }
+            40% { transform: rotate(11deg); }
+            60% { transform: rotate(-7deg); }
+            80% { transform: rotate(7deg); }
+        }
+        .globe-shake { animation: globeShake 0.6s ease; }
+
+        @keyframes twinkleStar {
+            0%, 100% { opacity: 0.78; transform: scale(0.95); }
+            50% { opacity: 1; transform: scale(1.12); }
+        }
+        .star-twinkle { animation: twinkleStar 2.2s infinite ease-in-out; }
+
+        /* Modale w ciepłym kremowym klimacie */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            background: rgba(13, 30, 25, 0.78);
+            backdrop-filter: blur(5px);
+            pointer-events: auto;
+        }
+        .modal-backdrop.open { display: flex; }
+
+        .modal-card {
+            width: 100%;
+            max-width: 850px;
+            max-height: 90vh;
+            background: #FFFDF8;
+            color: #1F2933;
+            border: 3px solid #E5B94C;
+            border-radius: 26px;
+            box-shadow: 0 28px 65px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            pointer-events: auto;
+        }
+
+        /* Kafelki Bingo */
+        .bingo-cell {
+            position: relative;
+            min-height: 76px;
+            padding: 12px 36px 12px 14px;
+            border-radius: 16px;
+            border: 2px solid #D5CEC0;
+            background: #FFFFFF;
+            color: #1F2933;
+            font-size: 13px;
+            font-weight: 700;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+        .bingo-cell:hover { border-color: #E5B94C; background: #FFFDF5; }
+        .bingo-cell.checked {
+            background: linear-gradient(135deg, #DCFCE7, #FEF3C7);
+            border-color: #174638;
+        }
+
+        /* Pełnoekranowa warstwa 3 akcji Ciekawskiego Elfa (z-index: 9999) */
+        #elf-show-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .elf-close-overlay-btn {
+            position: fixed;
+            top: 18px;
+            right: 18px;
+            z-index: 10005;
+            pointer-events: auto;
+            cursor: pointer;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.85);
+            color: #FFD900;
+            border: 2px solid #FFD900;
+            font-size: 12px;
+            font-weight: 900;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+        .elf-close-overlay-btn:hover {
+            transform: scale(1.05);
+            background: #004FB6;
+        }
+
+        /* Akcja 1: Śnieżyca + Wycieraczki + Mini-Pług ASEC */
+        @keyframes snowballFly {
+            0% { transform: translate(-50%, -50%) scale(0.08) rotate(0deg); opacity: 0.9; }
+            72% { transform: translate(-50%, -50%) scale(1.55) rotate(220deg); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(2.4) rotate(260deg); opacity: 0; }
+        }
+        .elf-snowball-hit {
+            position: absolute;
+            left: 50%;
+            top: 46%;
+            width: 180px;
+            height: 180px;
+            animation: snowballFly 0.65s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+        }
+
+        .elf-frost-curtain {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 25% 30%, rgba(255, 255, 255, 0.96), rgba(224, 242, 254, 0.93) 55%, rgba(186, 230, 253, 0.96) 100%);
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            transition: opacity 0.55s ease;
+        }
+        .elf-frost-curtain.active { opacity: 1; }
+        .elf-frost-curtain.clearing { opacity: 0; transition: opacity 1.3s ease; }
+
+        @keyframes wiperSweepLeft {
+            0% { transform: rotate(-68deg); }
+            35% { transform: rotate(52deg); }
+            68% { transform: rotate(-58deg); }
+            100% { transform: rotate(62deg); }
+        }
+        @keyframes wiperSweepRight {
+            0% { transform: rotate(-52deg); }
+            35% { transform: rotate(66deg); }
+            68% { transform: rotate(-44deg); }
+            100% { transform: rotate(70deg); }
+        }
+        .elf-wiper-arm {
+            position: absolute;
+            bottom: -14px;
+            width: 16px;
+            height: 78vh;
+            transform-origin: bottom center;
+            border-radius: 10px;
+            background: linear-gradient(180deg, #1F2933 0%, #334155 100%);
+            box-shadow: 0 0 18px rgba(0, 0, 0, 0.35);
+        }
+        .elf-wiper-arm::after {
+            content: "";
+            position: absolute;
+            top: 6%;
+            left: -6px;
+            width: 28px;
+            height: 54%;
+            border-radius: 8px;
+            background: #0F172A;
+            border: 2px solid #FFD900;
+        }
+        .elf-wiper-left { left: 26%; animation: wiperSweepLeft 2.4s ease-in-out forwards; }
+        .elf-wiper-right { left: 72%; animation: wiperSweepRight 2.4s ease-in-out forwards; }
+
+        @keyframes plowDrive {
+            0% { transform: translateX(-230px); }
+            100% { transform: translateX(calc(100vw + 230px)); }
+        }
+        .elf-mini-plow {
+            position: absolute;
+            bottom: 18px;
+            left: 0;
+            animation: plowDrive 2.7s linear forwards;
+        }
+
+        /* Akcja 2: Desant prezentów ASEC na spadochronach */
+        @keyframes sleighFlyAcross {
+            0% { transform: translate(-280px, 68vh) rotate(-14deg) scale(0.92); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translate(calc(100vw + 280px), -14vh) rotate(-18deg) scale(1.06); opacity: 0; }
+        }
+        .elf-sleigh-fly {
+            position: absolute;
+            left: 0;
+            top: 0;
+            animation: sleighFlyAcross 2.7s cubic-bezier(0.32, 0.1, 0.25, 1) forwards;
+            filter: drop-shadow(0 8px 18px rgba(255, 217, 0, 0.55));
+        }
+
+        @keyframes parachuteDrop {
+            0% { transform: translateY(-130px) translateX(0px) rotate(-6deg); opacity: 0; }
+            8% { opacity: 1; }
+            30% { transform: translateY(25vh) translateX(22px) rotate(6deg); }
+            60% { transform: translateY(58vh) translateX(-22px) rotate(-5deg); }
+            92% { opacity: 1; }
+            100% { transform: translateY(108vh) translateX(14px) rotate(5deg); opacity: 0; }
+        }
+        .elf-parachute-gift {
+            position: absolute;
+            top: 0;
+            pointer-events: auto;
+            background: transparent;
+            border: none;
+            padding: 6px;
+            cursor: pointer;
+            animation-name: parachuteDrop;
+            animation-timing-function: linear;
+            animation-fill-mode: forwards;
+        }
+        .elf-parachute-gift:hover {
+            filter: drop-shadow(0 0 14px rgba(255, 217, 0, 0.95));
+        }
+
+        @keyframes complimentFloat {
+            0% { transform: translate(-50%, 0) scale(0.8); opacity: 0; }
+            15% { transform: translate(-50%, -14px) scale(1.04); opacity: 1; }
+            82% { transform: translate(-50%, -46px) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -68px) scale(0.95); opacity: 0; }
+        }
+        .elf-compliment-pop {
+            position: fixed;
+            z-index: 10012;
+            pointer-events: none;
+            animation: complimentFloat 2.3s ease-out forwards;
+        }
+
+        /* Akcja 3: Świąteczny Blue Screen ASEC */
+        @keyframes glitchFlash {
+            0% { transform: translate(0, 0); filter: hue-rotate(0deg); }
+            25% { transform: translate(-6px, 3px); filter: hue-rotate(35deg) contrast(1.4); }
+            50% { transform: translate(6px, -4px); filter: invert(0.18); }
+            75% { transform: translate(-4px, -2px); filter: contrast(1.5); }
+            100% { transform: translate(0, 0); filter: none; }
+        }
+        .elf-glitch-hit {
+            animation: glitchFlash 0.3s steps(2, end) 1;
+        }
+
+        .elf-bsod-screen {
+            position: absolute;
+            inset: 0;
+            pointer-events: auto;
+            background: #004FB6;
+            color: #FFD900;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+        .elf-bsod-screen.visible { opacity: 1; }
+    </style>
+</head>
+<body>
+    <!-- Migoczące lampki choinkowe (pointer-events: none) -->
+    <div id="lights-strand" class="lights-bar" aria-hidden="true">
+        <div class="lights-wire"></div>
+    </div>
+
+    <!-- Śnieg i konfetti (pointer-events: none) -->
+    <canvas id="snow-canvas" aria-hidden="true"></canvas>
+    <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+    <!-- Śnieżna zaspa + Psotny Elf-biegacz z żółto-niebieskim prezentem ASEC -->
+    <div class="bottom-snowbank" aria-hidden="true"></div>
+    <button id="runner-elf" type="button" class="runner-bob" title="Kliknij Elfa-biegacza! Zrobi fikołka i sypnie konfetti">
+        <svg viewBox="0 0 128 106" width="96" height="80" fill="none" aria-hidden="true">
+            <rect x="68" y="34" width="48" height="34" rx="6" fill="#FFD900" stroke="#004FB6" stroke-width="2.5"/>
+            <rect x="89.5" y="34" width="5" height="34" fill="#004FB6"/>
+            <rect x="68" y="48.5" width="48" height="5" fill="#004FB6"/>
+            <text x="92" y="55" text-anchor="middle" fill="#004FB6" font-size="10" font-weight="900">ASEC</text>
+            <line x1="38" y1="78" x2="22" y2="96" stroke="#8E1F2F" stroke-width="6" stroke-linecap="round"/>
+            <line x1="48" y1="78" x2="64" y2="94" stroke="#1F5746" stroke-width="6" stroke-linecap="round"/>
+            <rect x="31" y="52" width="24" height="28" rx="9" fill="#1F5746"/>
+            <line x1="51" y1="60" x2="70" y2="52" stroke="#1F5746" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="44" cy="36" r="15" fill="#FFEDD5"/>
+            <circle cx="49" cy="34" r="2.4" fill="#1F2933"/>
+            <path d="M26 28 Q40 8 12 16 L32 32 Z" fill="#8E1F2F"/>
+            <circle cx="12" cy="16" r="5" fill="#FFD900"/>
+            <rect x="27" y="24" width="32" height="6.5" rx="3" fill="#FFFFFF" stroke="#CBD5E1"/>
+        </svg>
+    </button>
+
+    <!-- Wyskakujący Elf w prawym dolnym rogu z żółto-niebieskim prezentem ASEC -->
+    <div id="popup-elf">
+        <div class="relative max-w-[285px] bg-[#FFFDF8] text-[#1F2933] border-2 border-[#E5B94C] rounded-2xl rounded-br-sm p-3.5 mb-2 shadow-2xl text-xs sm:text-sm font-bold leading-snug">
+            <button id="corner-elf-close" type="button" aria-label="Schowaj Elfa" class="absolute -top-2.5 -right-2.5 w-6 h-6 rounded-full bg-[#8E1F2F] text-white font-black text-xs flex items-center justify-center shadow cursor-pointer">✕</button>
+            <div id="corner-elf-joke">Ho, ho, ho! W Aviva Services Excellence Centre nawet pierniki mają świetne morale! 🍪</div>
+            <div class="mt-1.5 text-[11px] text-[#004FB6] font-extrabold">Kliknij Elfa po kolejny żarcik!</div>
+        </div>
+        <button id="corner-elf-btn" type="button" class="bg-[#FFFDF8] border-2 border-[#E5B94C] rounded-2xl p-1.5 shadow-2xl hover:scale-105 transition cursor-pointer" title="Kliknij po kolejny żarcik Elfa!">
+            <svg viewBox="0 0 128 112" width="90" height="78" fill="none" aria-hidden="true">
+                <path d="M22 58 L8 48 L24 46 Z" fill="#FED7AA"/>
+                <path d="M84 58 L98 48 L82 46 Z" fill="#FED7AA"/>
+                <path d="M22 106 C22 82 84 82 84 106 Z" fill="#174638"/>
+                <circle cx="53" cy="56" r="25" fill="#FFEDD5"/>
+                <circle cx="43" cy="53" r="3.4" fill="#1F2933"/>
+                <circle cx="63" cy="53" r="3.4" fill="#1F2933"/>
+                <path d="M44 65 Q53 74 62 65" stroke="#9A3412" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+                <path d="M23 40 Q53 2 92 18 L81 40 Z" fill="#174638"/>
+                <rect x="21" y="38" width="64" height="8" rx="4" fill="#8E1F2F"/>
+                <circle cx="92" cy="18" r="7" fill="#FFD900"/>
+                <rect x="70" y="72" width="50" height="34" rx="6" fill="#FFD900" stroke="#004FB6" stroke-width="2.5"/>
+                <rect x="92.5" y="72" width="5" height="34" fill="#004FB6"/>
+                <rect x="70" y="86.5" width="50" height="5" fill="#004FB6"/>
+                <text x="95" y="93" text-anchor="middle" fill="#004FB6" font-size="10" font-weight="900">ASEC</text>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Główny kontener aplikacji -->
+    <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-11 pb-24">
+        <!-- NAGŁÓWEK -->
+        <header class="bg-[#FFFDF8]/95 text-[#1F2933] border-2 border-[#E5B94C] rounded-3xl shadow-2xl p-5 sm:p-8 mb-8 relative overflow-hidden">
+            <!-- Dekoracyjne choinki SVG w tle (pointer-events: none) -->
+            <div class="hidden lg:block absolute -left-3 bottom-1 opacity-15 pointer-events-none" aria-hidden="true">
+                <svg viewBox="0 0 110 130" width="108" height="128" fill="none">
+                    <polygon points="55,10 18,65 92,65" fill="#174638"/>
+                    <polygon points="55,40 12,100 98,100" fill="#1F5746"/>
+                    <rect x="46" y="100" width="18" height="24" rx="3" fill="#78350F"/>
+                    <circle cx="55" cy="10" r="7" fill="#E5B94C"/>
+                    <circle cx="42" cy="52" r="4" fill="#8E1F2F"/>
+                    <circle cx="68" cy="78" r="4" fill="#E5B94C"/>
+                </svg>
+            </div>
+            <div class="hidden lg:block absolute -right-3 bottom-1 opacity-15 pointer-events-none" aria-hidden="true">
+                <svg viewBox="0 0 110 130" width="108" height="128" fill="none">
+                    <polygon points="55,10 18,65 92,65" fill="#174638"/>
+                    <polygon points="55,40 12,100 98,100" fill="#1F5746"/>
+                    <rect x="46" y="100" width="18" height="24" rx="3" fill="#78350F"/>
+                    <circle cx="55" cy="10" r="7" fill="#E5B94C"/>
+                    <circle cx="64" cy="52" r="4" fill="#8E1F2F"/>
+                    <circle cx="38" cy="82" r="4" fill="#004FB6"/>
+                </svg>
+            </div>
+
+            <!-- Górny pasek z logo Aviva Services Excellence Centre (ASEC) -->
+            <div class="flex flex-wrap items-center justify-between gap-4 pb-4 mb-5 border-b border-dashed border-[#E5B94C]/70">
+                <div class="flex items-center gap-3 flex-wrap">
+                    <div id="default-logo-wrap" class="flex items-center gap-3 flex-wrap">
+                        <svg viewBox="0 0 128 74" width="110" height="64" fill="none" aria-label="Logo Aviva Services Excellence Centre">
+                            <rect x="4" y="14" width="120" height="54" rx="12" fill="#FFD900" stroke="#004FB6" stroke-width="2.5"/>
+                            <path d="M4 54 H124 V56 C124 62.6 118.6 68 112 68 H16 C9.4 68 4 62.6 4 56 V54 Z" fill="#004FB6"/>
+                            <text x="64" y="46" text-anchor="middle" fill="#004FB6" font-size="28" font-weight="900" letter-spacing="1.5">AVIVA</text>
+                            <path d="M2 20 Q12 -2 32 10 L24 22 Z" fill="#8E1F2F"/>
+                            <rect x="0" y="18" width="26" height="6.5" rx="3" fill="#FFFFFF" stroke="#CBD5E1"/>
+                            <circle cx="33" cy="10" r="4.5" fill="#FFD900"/>
+                        </svg>
+                        <div>
+                            <div class="text-[11px] font-black uppercase tracking-wider text-[#004FB6]">AVIVA • Services Excellence Centre (ASEC)</div>
+                            <div class="text-base sm:text-lg font-extrabold text-[#1F2933]">Aviva Services Excellence Centre (ASEC) 🎄</div>
+                        </div>
+                    </div>
+                    <img id="custom-logo-preview" src="" alt="Własne logo firmy" class="hidden max-h-16 max-w-[220px] rounded-xl bg-white p-1.5 border border-slate-300 object-contain">
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <input id="logo-file-input" type="file" accept="image/*" class="hidden">
+                    <button id="upload-logo-btn" type="button" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-xs sm:text-sm font-bold text-[#1F2933] shadow-sm transition cursor-pointer">
+                        🖼️ Wgraj własne logo
+                    </button>
+                    <button id="reset-logo-btn" type="button" class="hidden px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-300 text-xs sm:text-sm font-bold text-rose-800 transition cursor-pointer">
+                        ↺ Domyślne logo
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tytuł, wstęp i przyciski narzędziowe -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <div class="lg:col-span-7">
+                    <div class="mb-2">
+                        <span id="sync-status-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-300 text-[11px] font-extrabold text-amber-900">
+                            🟡 Tryb lokalny
+                        </span>
+                    </div>
+                    <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-[#174638] leading-tight mb-2.5">
+                        Kalendarz Adwentowy – <span class="text-[#8E1F2F]">Peoplemas 2026</span>
+                    </h1>
+                    <p class="text-sm sm:text-base font-semibold text-slate-700 leading-relaxed">
+                        🎅 Witaj w Peoplemas 2026 w ASEC! Ten kalendarz to nie tylko przedświąteczna zabawa i prezenty dla całej ekipy, ale przede wszystkim świetna okazja, by jeszcze lepiej się poznać, trochę pośmiać i złapać oddech w grudniowym pędzie!
+                    </p>
+                </div>
+
+                <div class="lg:col-span-5 flex flex-wrap lg:justify-end gap-2.5">
+                    <button id="open-rebuses-btn" type="button" class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-[#FFD900] to-[#E5B94C] hover:brightness-105 text-[#002F73] border-2 border-[#C5962B]/60 font-black text-xs sm:text-sm shadow-md transition cursor-pointer">
+                        🧩 Świąteczne Rebusy <span id="header-rebus-badge">(0/9)</span>
+                    </button>
+                    <button id="summon-elf-btn" type="button" class="px-4 py-2.5 rounded-2xl bg-[#174638] hover:bg-[#1F5746] text-[#FFFDF8] font-extrabold text-xs sm:text-sm shadow-md transition cursor-pointer">
+                        🧝‍♂️ Zawołaj Elfa
+                    </button>
+                    <button id="resetBtn" type="button" class="px-4 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-[#8E1F2F] border-2 border-[#8E1F2F]/30 font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer">
+                        🔄 Resetuj dane testowe
+                    </button>
+                </div>
+            </div>
+
+            <!-- KLIKALNY PASEK CIEKAWSKIEGO ELFA (3 spektakularne akcje na całym ekranie) -->
+            <div id="peek-zone" role="button" tabindex="0" class="mt-5 p-3.5 rounded-2xl bg-gradient-to-r from-[#EEF6F2] via-[#FAF5E6] to-[#EEF4FB] border-2 border-[#004FB6]/35 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 shadow-sm" title="Kliknij Ciekawskiego Elfa – ma 3 spektakularne niespodzianki!">
+                <div id="peek-left-slot" class="flex items-center gap-2 shrink-0">
+                    <span class="text-xl" aria-hidden="true">🎄</span>
+                    <button id="peeking-elf-btn" type="button" class="inline-flex items-center gap-2 bg-white hover:bg-[#FFF9DB] border-2 border-[#004FB6] rounded-2xl px-3 py-1.5 shadow-md hover:scale-105 transition">
+                        <svg viewBox="0 0 88 74" width="46" height="39" fill="none" aria-hidden="true">
+                            <circle cx="32" cy="36" r="17" fill="#FFEDD5"/>
+                            <circle cx="27" cy="34" r="2.4" fill="#1F2933"/>
+                            <circle cx="38" cy="34" r="2.4" fill="#1F2933"/>
+                            <path d="M28 43 Q33 49 38 43" stroke="#9A3412" stroke-width="2" fill="none" stroke-linecap="round"/>
+                            <path d="M16 24 Q34 4 56 14 L48 26 Z" fill="#174638"/>
+                            <circle cx="56" cy="14" r="4.5" fill="#FFD900"/>
+                            <rect x="44" y="42" width="38" height="26" rx="5" fill="#FFD900" stroke="#004FB6" stroke-width="2"/>
+                            <rect x="61" y="42" width="4" height="26" fill="#004FB6"/>
+                            <text x="63" y="58" text-anchor="middle" fill="#004FB6" font-size="8" font-weight="900">ASEC</text>
+                        </svg>
+                        <span class="text-xs font-black text-[#004FB6]">Kliknij mnie!</span>
+                    </button>
+                </div>
+                <div class="text-xs sm:text-sm font-extrabold text-[#174638] text-center flex-1">
+                    Ciekawski Elf z prezentem ASEC wypatruje uśmiechów – kliknij go! ✨
+                    <span id="elf-next-hint" class="inline-block ml-1.5 px-2 py-0.5 rounded-full bg-[#FFD900]/70 text-[#002F73] text-[11px] font-black">Niespodzianka 1/3</span>
+                </div>
+                <div id="peek-right-slot" class="flex items-center gap-2 shrink-0">
+                    <span class="text-xl" aria-hidden="true">🎄</span>
+                </div>
+            </div>
+
+            <!-- Wyeksponowany baner przedstawienia się (WYŁĄCZNIE imię!) -->
+            <div class="mt-5 p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-[#F9EDC3] via-[#FFFDF8] to-[#E9F2FC] border-2 border-[#E5B94C] shadow-md">
+                <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <svg viewBox="0 0 130 104" width="102" height="82" fill="none" class="shrink-0" aria-hidden="true">
+                            <circle cx="38" cy="40" r="18" fill="#FFEDD5"/>
+                            <circle cx="32" cy="38" r="2.5" fill="#1F2933"/>
+                            <circle cx="44" cy="38" r="2.5" fill="#1F2933"/>
+                            <path d="M33 47 Q38 52 43 47" stroke="#9A3412" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                            <path d="M18 28 Q38 4 64 16 L54 28 Z" fill="#8E1F2F"/>
+                            <circle cx="64" cy="16" r="5" fill="#FFD900"/>
+                            <rect x="20" y="58" width="36" height="32" rx="10" fill="#174638"/>
+                            <rect x="52" y="12" width="74" height="36" rx="8" fill="#FFFFFF" stroke="#004FB6" stroke-width="2.5"/>
+                            <rect x="52" y="12" width="74" height="12" rx="6" fill="#8E1F2F"/>
+                            <text x="89" y="21" text-anchor="middle" fill="#FFFFFF" font-size="8" font-weight="900">CZEŚĆ! JESTEM</text>
+                            <text x="89" y="39" text-anchor="middle" fill="#002F73" font-size="13" font-weight="900">??? 👇</text>
+                            <rect x="70" y="58" width="48" height="32" rx="6" fill="#FFD900" stroke="#004FB6" stroke-width="2.2"/>
+                            <rect x="91.5" y="58" width="5" height="32" fill="#004FB6"/>
+                            <rect x="70" y="71.5" width="48" height="5" fill="#004FB6"/>
+                            <text x="94" y="78" text-anchor="middle" fill="#004FB6" font-size="9.5" font-weight="900">ASEC</text>
+                        </svg>
+                        <div>
+                            <h2 class="text-base sm:text-xl font-black text-[#002F73] leading-snug">
+                                Zanim otworzysz pierwsze okienko, przedstaw się ekipie!
+                            </h2>
+                            <p id="name-greeting-sub" class="text-xs sm:text-sm font-bold text-slate-700 mt-0.5">
+                                Twoje imię będzie widoczne w ankietach i na tablicach 🎅
+                            </p>
+                        </div>
+                    </div>
+
+                    <form id="user-name-form" class="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
+                        <input id="user-name-input" type="text" maxlength="40" placeholder="Wpisz swoje imię (np. Kasia)..." class="px-4 py-2.5 rounded-2xl border-2 border-[#004FB6]/40 focus:border-[#004FB6] focus:outline-none bg-white text-[#1F2933] font-bold text-sm sm:w-60">
+                        <button type="submit" class="px-5 py-2.5 rounded-2xl bg-[#004FB6] hover:bg-[#003B8E] text-white font-black text-sm shadow transition cursor-pointer">
+                            Zapisz imię ✨
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Pasek postępu i przełącznik trybu -->
+            <div class="mt-5 pt-4 border-t border-slate-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div class="w-full md:flex-1">
+                    <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold text-slate-700 mb-1.5">
+                        <span>🎁 Odkryte okienka Peoplemas 2026</span>
+                        <span id="progress-label" class="text-[#8E1F2F]">0 / 24</span>
+                    </div>
+                    <div class="w-full h-3 rounded-full bg-slate-200 overflow-hidden">
+                        <div id="progress-fill" class="h-full rounded-full bg-gradient-to-r from-[#8E1F2F] via-[#E5B94C] to-[#174638] transition-all duration-300" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <div class="inline-flex p-1 rounded-2xl bg-slate-100 border border-slate-200 shrink-0">
+                    <button id="mode-preview-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition bg-[#174638] text-white shadow cursor-pointer">
+                        👀 Tryb Podglądu (24 otwarte)
+                    </button>
+                    <button id="mode-december-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition text-slate-600 hover:text-slate-900 cursor-pointer">
+                        📅 Tryb Grudniowy
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- SIATKA 4 TYGODNI (24 OKIENKA) -->
+        <main id="calendar-root" class="space-y-9"></main>
+
+        <!-- STOPKA -->
+        <footer class="mt-12 text-center text-sm sm:text-base font-extrabold text-[#FFFDF8] drop-shadow">
+            Peoplemas 2026 • Stworzone dla świetnej ekipy, uśmiechu i świątecznego luzu 🎄🍪
+        </footer>
+    </div>
+
+    <!-- MODAL DNIA -->
+    <div id="day-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="day-modal-title">
+        <div class="modal-card">
+            <div class="px-5 py-4 bg-gradient-to-r from-[#F9EDC3] via-[#FFFDF8] to-[#EBF3FB] border-b border-[#E5B94C]/70 flex items-start justify-between gap-3">
+                <div>
+                    <div id="day-modal-meta" class="text-xs font-black uppercase tracking-wider text-[#8E1F2F]"></div>
+                    <h2 id="day-modal-title" class="text-lg sm:text-2xl font-black text-[#1F2933] mt-0.5"></h2>
+                </div>
+                <button id="close-day-modal" type="button" class="w-10 h-10 rounded-xl bg-white hover:bg-rose-100 text-slate-700 hover:text-[#8E1F2F] border border-slate-200 font-black text-lg shrink-0 cursor-pointer" aria-label="Zamknij">✕</button>
+            </div>
+            <div id="day-modal-body" class="p-5 sm:p-6 overflow-y-auto space-y-5 text-sm sm:text-[15px] leading-relaxed"></div>
+            <div class="px-5 py-3.5 bg-[#F4EFE4] border-t border-[#E5B94C]/50 flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-slate-600">Aviva Services Excellence Centre (ASEC) • Peoplemas 2026</span>
+                <button id="close-day-modal-bottom" type="button" class="px-4 py-2 rounded-xl bg-[#174638] hover:bg-[#1F5746] text-white font-extrabold text-xs sm:text-sm cursor-pointer">Zamknij okienko</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 9 ŚWIĄTECZNYCH REBUSÓW -->
+    <div id="rebus-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rebus-modal-title">
+        <div class="modal-card">
+            <div class="px-5 py-4 bg-gradient-to-r from-[#F9EDC3] via-[#FFFDF8] to-[#EBF3FB] border-b border-[#E5B94C]/70 flex items-center justify-between gap-3">
+                <div>
+                    <div class="text-xs font-black uppercase tracking-wider text-[#004FB6]">Świąteczna Gimnastyka Umysłu</div>
+                    <h2 id="rebus-modal-title" class="text-lg sm:text-2xl font-black text-[#1F2933]">🧩 Świąteczne Rebusy <span id="rebus-modal-count" class="text-[#8E1F2F]">(0/9)</span></h2>
+                </div>
+                <button id="close-rebus-modal" type="button" class="w-10 h-10 rounded-xl bg-white hover:bg-rose-100 text-slate-700 hover:text-[#8E1F2F] border border-slate-200 font-black text-lg shrink-0 cursor-pointer" aria-label="Zamknij">✕</button>
+            </div>
+            <div id="rebus-modal-body" class="p-5 sm:p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            <div class="px-5 py-3.5 bg-[#F4EFE4] border-t border-[#E5B94C]/50 flex items-center justify-end">
+                <button id="close-rebus-modal-bottom" type="button" class="px-4 py-2 rounded-xl bg-[#174638] hover:bg-[#1F5746] text-white font-extrabold text-xs sm:text-sm cursor-pointer">Wróć do kalendarza</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL POTWIERDZENIA RESETU DANYCH TESTOWYCH -->
+    <div id="reset-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+        <div class="modal-card max-w-md">
+            <div class="px-5 py-4 bg-rose-50 border-b border-rose-200 flex items-center justify-between gap-3">
+                <h2 id="reset-modal-title" class="text-lg font-black text-[#8E1F2F]">🔄 Resetuj dane testowe</h2>
+                <button id="close-reset-modal" type="button" class="w-9 h-9 rounded-xl bg-white hover:bg-rose-100 text-slate-700 font-black cursor-pointer">✕</button>
+            </div>
+            <div class="p-5 space-y-3 text-sm text-slate-700 font-medium">
+                <p>Czy na pewno chcesz wyczyścić wszystkie dane testowe (głosy w ankietach, tablice, Bingo, gwiazdy przesilenia, Klub ECO-Mistrza, rozwiązane rebusy, otwarte okienka oraz wpisane imię)?</p>
+                <p class="text-xs font-bold text-[#004FB6]">Możesz używać tej opcji wielokrotnie podczas testów przed wysłaniem kalendarza do zespołu.</p>
+            </div>
+            <div class="px-5 py-3.5 bg-[#F4EFE4] border-t border-[#E5B94C]/40 flex items-center justify-end gap-2">
+                <button id="cancel-reset-btn" type="button" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-extrabold text-xs sm:text-sm cursor-pointer">Anuluj</button>
+                <button id="confirm-reset-btn" type="button" class="px-4 py-2 rounded-xl bg-[#8E1F2F] hover:bg-[#701624] text-white font-extrabold text-xs sm:text-sm shadow cursor-pointer">Tak, wyczyść wszystko</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- WARSTWA PEŁNOEKRANOWYCH AKCJI CIEKAWSKIEGO ELFA (z-index: 9999) -->
+    <div id="elf-show-layer" aria-live="polite"></div>
+
+    <!-- TOASTY -->
+    <div id="toast-wrap" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[10020] flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Klucze localStorage (dane indywidualne + awaryjny fallback lokalny)
+        const PERSONAL_STORAGE_KEY = 'peoplemas_asec_2026_personal_v9';
+        const FALLBACK_SHARED_KEY = 'peoplemas_asec_2026_shared_fallback_v9';
+        const LOGO_KEY = 'peoplemas_asec_2026_logo_v9';
+        const NAME_KEY = 'peoplemas_asec_2026_name_v9';
+
+        // =========================================================================
+        // 1. DANE STATYCZNE (4 TYGODNIE, 9 REBUSÓW, 10 PÓL BINGO, 14 WRÓŻB, 24 DNI)
+        // =========================================================================
+        const WEEKS = [
+            { title: 'TYDZIEŃ 1 – Rozpoczynamy świąteczny chaos', days: [1, 2, 3, 4, 5, 6] },
+            { title: 'TYDZIEŃ 2 – Ludzie, relacje i kontrolowany absurd', days: [7, 8, 9, 10, 11, 12, 13] },
+            { title: 'TYDZIEŃ 3 – Poziom absurdu wzrasta', days: [14, 15, 16, 17, 18, 19, 20] },
+            { title: 'TYDZIEŃ 4 – Ostatnia prosta do świąt', days: [21, 22, 23, 24] }
+        ];
+
+        const WEEKDAYS_2026 = {
+            1: 'Wtorek', 2: 'Środa', 3: 'Czwartek', 4: 'Piątek', 5: 'Sobota', 6: 'Niedziela',
+            7: 'Poniedziałek', 8: 'Wtorek', 9: 'Środa', 10: 'Czwartek', 11: 'Piątek', 12: 'Sobota', 13: 'Niedziela',
+            14: 'Poniedziałek', 15: 'Wtorek', 16: 'Środa', 17: 'Czwartek', 18: 'Piątek', 19: 'Sobota', 20: 'Niedziela',
+            21: 'Poniedziałek', 22: 'Wtorek', 23: 'Środa', 24: 'Czwartek (Wigilia)'
+        };
+
+        const REBUSES = [
+            { id: 1, day: 3, emoji: '👦😱🏠 + 🥷🥷', hint: '2 złodziei + 0 dorosłych', answer: 'Kevin sam w domu', accepts: ['kevin sam w domu', 'kevin', 'home alone'] },
+            { id: 2, day: 6, emoji: '🚂❄️🧭🎫', hint: 'pociąg na Biegun Północny, w którym zawsze sprawdzają bilety', answer: 'Ekspres Polarny', accepts: ['ekspres polarny', 'polar express'] },
+            { id: 3, day: 11, emoji: '🔇 + 🌙 + 👼 + 🌙', hint: 'najbardziej rozpoznawalna kolęda świata, śpiewana w setkach języków', answer: 'Cicha noc', accepts: ['cicha noc', 'silent night'] },
+            { id: 4, day: 14, emoji: '💚😠🎄🚫', hint: 'zielony maruda, który nie znosi świątecznego hałasu', answer: 'Grinch', accepts: ['grinch', 'grinch swiat nie bedzie'] },
+            { id: 5, day: 18, emoji: '🙅‍♀️🎁🎄👉🫵❤️', hint: 'nie chcę żadnych prezentów pod choinką – chcę tylko…', answer: 'All I Want for Christmas Is You', accepts: ['all i want for christmas is you', 'all i want for christmas'] },
+            { id: 6, day: 19, emoji: '⏮️🎄💔🎁➡️❤️', hint: 'w zeszłe święta coś dałem, ale…', answer: 'Last Christmas', accepts: ['last christmas'] },
+            { id: 7, day: 20, emoji: '👸👸⛄🏰🧊❄️', hint: 'dwie siostry, gadający bałwan i zamarznięte królestwo – wielki hit Disneya', answer: 'Kraina Lodu', accepts: ['kraina lodu', 'frozen'] },
+            { id: 8, day: 21, emoji: '🎅🚶‍♂️💨➡️🏘️', hint: 'Mikołaj + jedzie/przybywa + do + miasta', answer: 'Santa Claus Is Comin’ to Town', accepts: ['santa claus is comin to town', 'santa claus is coming to town'] },
+            { id: 9, day: 22, emoji: '👥 🌠 👉🫵 😄 🎄', hint: 'typowe życzenia', answer: 'We Wish You a Merry Christmas', accepts: ['we wish you a merry christmas', 'wesolych swiat'] }
+        ];
+
+        const BINGO_ITEMS = [
+            'Sprawdziłem/am status paczki od kuriera w trakcie spotkania',
+            'Odliczałem/am dni (albo godziny) do urlopu',
+            'Kupiłem/am prezent dla siebie „przy okazji”',
+            'Zjadłem/am już piernika albo pierniczki (możliwe, że na śniadanie)',
+            'Wypiłem/am zimową herbatę, grzańca albo gorącą czekoladę',
+            'Usłyszałem/am Last Christmas całkowicie wbrew swojej woli',
+            'Obejrzałem/am już pierwszy świąteczny film lub serial',
+            'Zjadłem/am czekoladowego Mikołaja, bezlitośnie zaczynając od głowy',
+            'Walczyłem/am ze snem na popołudniowym callu, bo za oknem wyglądało jak o 22:00',
+            'Kupiłem/am do domu kolejną świąteczną rzecz, której absolutnie nie potrzebuję (np. 14. kubek, lub 6 cynamonową świeczkę)'
+        ];
+
+        const SOLSTICE_FORTUNES = [
+            '🛒 W 2027 r. zawsze staniesz w najszybszej kolejce w sklepie – bez zacinającej się kasy samoobsługowej!',
+            '☕ Gwiazdy zwiastują, że Twoja kawa i herbata zawsze będą miały idealną temperaturę dokładnie wtedy, gdy sobie o nich przypomnisz!',
+            '🧦 W nadchodzącym roku pralka przestanie pożerać pojedyncze skarpetki, a wszystkie pary wrócą do kompletu!',
+            '🚦 Czeka Cię rok zielonej fali na światłach, wolnych miejsc parkingowych pod samymi drzwiami i komunikacji podjeżdżającej minutę po Twoim przyjściu!',
+            '📦 W 2027 r. każda paczka z zakupów online będzie na żywo jeszcze fajniejsza niż na zdjęciach!',
+            '🥑 Los szykuje dla Ciebie mnóstwo powodów do śmiechu i zawsze idealnie dojrzałe awokado w sklepie!',
+            '☀️ W nadchodzącym roku każdy Twój urlop i weekendowy wyjazd trafi w okienko idealnej pogody!',
+            '🥐 W 2027 r. znajdziesz w kieszeni kurtki zapomniane 50 złotych dokładnie wtedy, gdy najdzie Cię ochota na coś pysznego!',
+            '🪴 Gwiazdy mówią jasno: w 2027 r. Twoje rośliny doniczkowe będą rosły jak szalone!',
+            '🍰 W nadchodzącym roku każdy Twój przepis wyjdzie za pierwszym razem, a sernik nigdy nie opadnie!',
+            '🚄 Los zapowiada zero niespodziewanych aktualizacji komputera w połowie dnia i świetny zasięg nawet w pociągu!',
+            '😴 W 2027 r. obudzisz się wyspana/y minutę przed budzikiem – częściej, niż się spodziewasz!',
+            '🎬 Czeka Cię rok świetnych rozmów, życzliwych ludzi wokół i trafiania na same genialne filmy i książki!',
+            '✨ W nadchodzącym roku czeka Cię mnóstwo małych chwil, po których wieczorem pomyślisz: „Ale to był dobry dzień!”'
+        ];
+
+        const ELF_JOKES = [
+            'Ho, ho, ho! W Aviva Services Excellence Centre nawet pierniki mają świetne morale! 🍪',
+            'Dlaczego elfy nigdy nie spóźniają się na calle? Bo zawsze wchodzą przez komin 2 minuty wcześniej! 🎅',
+            'Mikołaj pyta Rudolfa: Masz chwilkę? – Mam, ale tylko jeśli w kalendarzu jest też sernik! 🍰',
+            'Jakie jest ulubione KPI ekipy People w grudniu? Liczba uśmiechów na kubek gorącej herbaty! ☕',
+            'Elfy z Laponii proszą: pamiętaj o przerwie na kawę, bo sanie bez paliwa nie polecą! 🛷',
+            'W grudniu każda sprawa ma dwa priorytety: „na po pierogach” albo „wróćmy w styczniu”! 🥟'
+        ];
+
+        const PARACHUTE_COMPLIMENTS = [
+            'Robisz świetną robotę! ⭐',
+            'Zasługujesz dziś na ekstra piernika! 🍪',
+            'Twoja energia robi różnicę! ✨',
+            'Świetnie, że jesteś w ekipie! ❤️',
+            'Masz dziś supermoc dobrego humoru! 🎄',
+            'Twój uśmiech ładuje baterie całej ekipy! 🔋💛',
+            'Jesteś niezastąpioną częścią ASEC! 🌟',
+            'Świetnie ogarniasz grudniowy chaos! 🎅'
+        ];
+
+        const TILE_THEMES = ['tile-crimson', 'tile-pine', 'tile-navy', 'tile-gold'];
+
+        const DAYS = {
+            1: {
+                cat: 'INTEGRACJA',
+                icon: '🎅',
+                title: 'Wielkie otwarcie Peoplemas 2026',
+                weekend: false,
+                type: 'poll',
+                hasCalendarSvg: true,
+                giftTitle: 'Ciekawostka: skąd się wziął pierwszy kalendarz adwentowy?',
+                giftText: 'W XIX wieku w Niemczech rodziny rysowały 24 kreski kredą na drzwiach, z których dzieci codziennie ścierały po jednej. Pierwszy masowy drukowany kalendarz stworzył w 1908 r. Gerhard Lang – z obrazkami do wycinania, zainspirowany 24 ciasteczkami przyszytymi do kartonu przez jego mamę. Otwierane okienka dodał w latach 20. XX wieku!',
+                intro: 'Wielkie otwarcie Peoplemas 2026 w Aviva Services Excellence Centre! 🎅\n\nJaki świąteczny tytuł zawodowy w ASEC najlepiej opisuje Twoją grudniową osobowość? Możesz wybrać kilka opcji lub dopisać własną 😊 Jeśli masz ochotę, wskaż do kogo opis pasuje najlepiej.',
+                pollTitle: '📊 Ankieta ASEC na żywo (możesz kliknąć kilka opcji!)',
+                allowCustom: true,
+                allowTarget: true,
+                targetPlaceholder: 'Opcjonalnie: dla kogo pasuje ten tytuł? (puste = dla Ciebie)',
+                customPlaceholder: 'Wpisz własny świąteczny tytuł zawodowy...',
+                options: [
+                    '1. Chief Piernik Officer (CPO) – dbam o to, by poziom cukru i morale w zespole nie spadły poniżej normy.',
+                    '2. Senior Recruiter ds. Sourcingu Świątecznej Atmosfery – znajduję pozytywy nawet w poniedziałek o 8:00 rano.',
+                    '3. L&D Trainer ds. Rozpakowywania Prezentów – prowadzę szkolenia z udawania zachwytu po dostaniu kolejnych skarpet.',
+                    '4. Chief Grinch Officer (CGO) – jestem odporny/a na „Last Christmas”, a mój entuzjazm odpala się dopiero 24 grudnia o 16:00.',
+                    '5. Payroll & Benefits Ninja – dokładnie wiem, komu należy się premia w postaci dodatkowego kawałka sernika.',
+                    '6. Team Lead ds. Strategicznego „Out of Office” – odliczam godziny do urlopu z precyzją szwajcarskiego zegarka.',
+                    '7. Head of „Wróćmy do tego po Nowym Roku” – mistrzowsko zarządzam przesuwaniem zadań na styczeń.',
+                    '8. Senior Consultant ds. Optymalizacji Czasu pod Kocykiem – w grudniu moje KPI to liczba wypitych herbat z goździkami i obejrzanych filmów na kanapie.',
+                    '9. Onboarding Specialist ds. Wprowadzania Świątecznego Luzu – pilnuję, by świąteczna playlista leciała w biurze już od 8:01.'
+                ]
+            },
+            2: {
+                cat: 'ZABAWA',
+                icon: '🦌',
+                title: 'Test osobowości: Jakim reniferem jesteś?',
+                weekend: false,
+                type: 'poll',
+                giftTitle: 'Prezent: Oficjalna Karta Renifera',
+                giftText: 'Podobno renifery potrafią rozpoznać swoją rolę w stadzie. My postanowiliśmy sprawdzić, jak wyglądałoby to w naszej ekipie!',
+                intro: 'Którym reniferem jesteś i dlaczego? Możesz też przypisać role innym osobom z ekipy – oczywiście wyłącznie w ramach świątecznej klasyfikacji naukowej. Wyniki testu nie podlegają reklamacji. Renifery nie udzielają wywiadów. 🦌✨',
+                pollTitle: '🦌 Wybierz swojego renifera (lub przypisz osobie z ekipy!)',
+                allowCustom: true,
+                allowTarget: true,
+                targetPlaceholder: 'Opcjonalnie: kogo z ekipy przypisujesz? (puste = siebie)',
+                customPlaceholder: 'Dopisz krótkie uzasadnienie lub własnego renifera...',
+                options: [
+                    '🔴 Rudolf – zawsze widoczny, czasem świeci przykładem, czasem po prostu nosem.',
+                    '⚡ Dasher – szybko zaczyna, szybko kończy, a potem zastanawia się, co właściwie zrobił.',
+                    '💃 Dancer – wnosi energię, nawet jeśli wszyscy wokół mają 2% baterii.',
+                    '✨ Prancer – elegancja, styl i absolutna niezgoda na chaos.',
+                    '☄️ Comet – pojawia się z pomocą dokładnie wtedy, kiedy jest potrzebny.',
+                    '💚 Grinch – kocha ludzi, ale najlepiej w rozsądnych dawkach.'
+                ]
+            },
+            3: {
+                cat: 'BINGO / ZABAWA',
+                icon: '🎯',
+                title: 'Grudniowe Bingo Ekipy People',
+                weekend: false,
+                type: 'bingo',
+                rebusId: 1,
+                giftTitle: 'Prezent: Klikalne Bingo 10 pól + Dynamiczna Ranga!',
+                giftText: 'Odznacz wszystkie świąteczne sytuacje, które już Ci się przydarzyły! Twoja ranga zaktualizuje się automatycznie, a wynik możesz zapisać na wspólnej tablicy ekipy.'
+            },
+            4: {
+                cat: 'MOTYWACJA',
+                icon: '🔋',
+                title: 'Złota Odznaka Trybu ECO-Mistrza',
+                weekend: false,
+                type: 'eco',
+                giftTitle: 'Prezent: Złota Odznaka „10% baterii = 100% wartości!”',
+                giftText: 'Zawsze jesteś wartościowy/a i niezastąpiony/a – niezależnie od tego, ile masz dziś energii do działania.',
+                intro: 'Nie każdy dzień musi być spektakularny, nie każda sprawa wymaga natychmiastowej reakcji i nie każdy sukces musi mieć prezentację w PowerPoincie. Twoja wartość nie zależy od liczby odhaczonych zadań!\n\nKliknij poniżej, aby oficjalnie przyjąć Tryb ECO-Mistrza i dołączyć do reszty ekipy na wspólnej liście. 🔋💛'
+            },
+            5: {
+                cat: 'WEEKEND / CIEKAWOSTKI',
+                icon: '🚀',
+                title: 'Świąteczne ciekawostki ze świata',
+                weekend: true,
+                type: 'relax',
+                giftTitle: 'Prezent weekendowy: Dwie prawdziwe ciekawostki ze świata!',
+                giftText: 'Dziś tylko kawa, kocyk i dwie zaskakujące historie świąteczne – prosto z orbity i z Tokio.',
+                facts: [
+                    {
+                        head: '🛸 Pierwsza piosenka zagrana w kosmosie to… „Jingle Bells”!',
+                        body: '16 grudnia 1965 roku astronauci misji Gemini 6A – Wally Schirra i Thomas Stafford – przemycili na orbitę malutką harmonijkę ustną i dzwoneczki. Najpierw zażartowali przez radio, że widzą tajemniczy obiekt z pilotem w czerwonym kombinezonie, a potem zagrali „Jingle Bells” prosto z kosmosu!'
+                    },
+                    {
+                        head: '🍗 Wigilia w Japonii… ze świątecznym kurczakiem z KFC!',
+                        body: 'W Japonii miliony osób zamawiają na Boże Narodzenie świąteczny zestaw kurczaka z KFC – często z wielotygodniowym wyprzedzeniem! Tradycja zaczęła się w 1974 r. od słynnej kampanii „Kurisumasu ni wa Kentakkii!” i do dziś w grudniu przed restauracjami stoją figury Pułkownika Sandersa w stroju Mikołaja.'
+                    }
+                ]
+            },
+            6: {
+                cat: 'WEEKEND / MIKOŁAJKI',
+                icon: '🎟️',
+                title: 'Mikołajkowy Kupon na Nicnierobienie',
+                weekend: true,
+                type: 'coupon',
+                rebusId: 2,
+                giftTitle: 'Oficjalny prezent od samego Świętego Mikołaja!',
+                giftText: 'Ho, ho, ho! Wspaniałych Mikołajek dla całej ekipy People! 🎅'
+            },
+            7: {
+                cat: 'KONKURS',
+                icon: '🌵',
+                title: 'Świąteczny konkurs na najlepszy i najbardziej suchy SUCHAR',
+                weekend: false,
+                type: 'board',
+                giftTitle: 'Prezent: Suchary na rozgrzewkę!',
+                giftText: '1) Co mówi piernik na rozmowie rekrutacyjnej w ASEC? – Jestem trochę kruchy, ale świetnie sprawdzam się w gorącej atmosferze!\n2) Dlaczego Mikołaj zawsze świetnie zna Excela? – Bo od lat pracuje na bardzo długich listach!',
+                intro: 'Teraz Twoja kolej! Na autorkę lub autora najsuchszego żartu czeka wirtualny tytuł Mistrza Świątecznego Humoru People & Bieguna Północnego! 🏆👑\n\nWrzuć swój najlepszy świąteczny suchar poniżej i oceniaj żarty ekipy People reakcjami ❤️ 😂 🎄.',
+                boardTitle: '🌵 Tablica Świątecznych Sucharów People',
+                inputPlaceholder: 'Wpisz swój najbardziej suchy świąteczny żart...',
+                buttonLabel: 'Dodaj suchar 🥨'
+            },
+            8: {
+                cat: 'DOCENIANIE',
+                icon: '❤️',
+                title: 'Dzień dobrego słowa',
+                weekend: false,
+                type: 'pairBoard',
+                giftTitle: 'Prezent: Generator Endorfin Ekipy People',
+                giftText: 'Dziś nie potrzebujemy wielkich gestów, drogich prezentów ani przemówień oscarowych. Wystarczy jedno dobre zdanie dla kogoś z naszego zespołu People!',
+                intro: 'Pomyśl o osobie z ekipy People, która ostatnio poprawiła Ci humor, pomogła, potrafi wysłuchać albo po prostu sprawia, że codzienność jest fajniejsza. Dopisz ją poniżej – niech dziś po ASEC rozniesie się fala dobrego humoru! 💛',
+                boardTitle: '💌 Wspólna Tablica Dobrego Słowa People',
+                targetPlaceholder: 'Dla kogo? (np. Ania, Tomek, cały zespół...)',
+                msgPlaceholder: 'Lubię Cię / Dziękuję Ci za to, że...',
+                buttonLabel: 'Wyślij dobre słowo ❤️'
+            },
+            9: {
+                cat: 'GŁOSOWANIE',
+                icon: '🎛️',
+                title: 'Gdyby grudzień miał przycisk…',
+                weekend: false,
+                type: 'poll',
+                giftTitle: 'Prezent: Tajny Panel Sterowania Grudniem',
+                giftText: 'Wyobraź sobie, że grudzień w ASEC ma własny panel sterowania. Który przycisk wciskasz jako pierwszy? Możesz wybrać kilka albo dopisać własny!',
+                intro: 'Kliknij przyciski, które najchętniej uruchomiłabyś/uruchomiłbyś już dziś! Uwaga: funkcja „zwiększ liczbę dni urlopowych” pozostaje w fazie testów. 😉',
+                pollTitle: '🎛️ Panel sterowania grudniem w ASEC (możesz kliknąć kilka opcji!)',
+                allowCustom: true,
+                customPlaceholder: 'Wpisz własny wymarzony przycisk na grudzień...',
+                options: [
+                    'Zamknij listę płac jednym kliknięciem bez poprawek',
+                    'Kandydat sam potwierdza ofertę w 3 minuty',
+                    '📅 „Zamień wszystkie grudniowe spotkania w krótkiego maila”',
+                    '„Inbox Zero – wszystkie tickety i maile zamykają się same”',
+                    '💳 „Budżet na prezenty sam się odnawia po każdym zakupie”',
+                    '⏸️ „Dodatkowy tydzień w grudniu – wyłącznie na odpoczynek”',
+                    '📺 „Wymaż z pamięci Kevina – chcę obejrzeć go znowu jak za pierwszym razem”',
+                    '🚨 „Filtr na słowo ASAP – zamienia je automatycznie na «jak będziesz mieć chwilę w przyszłym roku»”'
+                ]
+            },
+            10: {
+                cat: 'ABSURD / INTEGRACJA',
+                icon: '📜',
+                title: 'Pilny komunikat z Bieguna Północnego',
+                weekend: false,
+                type: 'roleBoard',
+                giftTitle: 'KOMUNIKAT NR 1225/ELF/2026',
+                giftText: 'W fabryce Świętego Mikołaja ogłoszono stan wyjątkowy: elfy chcą pracy zdalnej, renifery domagają się dodatkowych przerw, a Rudolf odmówił świecenia nosem po godzinach! Obsadź stanowiska ekipą z People!',
+                intro: 'Przypisz role w Fabryce Mikołaja osobom z naszej ekipy People! Zgłoszenia przyjmujemy do momentu, aż Mikołaj znajdzie swoje hasło do systemu. 😄',
+                boardTitle: '🎭 Przypisz rolę osobie z People (możesz nominować wiele osób!)',
+                roles: [
+                    '🌀 Dyrektor ds. Chaosu Kontrolowanego',
+                    '🍪 Główny Degustator Pierników',
+                    '🍰 Strażnik Ostatniego Kawałka Sernika',
+                    '🪄 Specjalista ds. Zadań Niemożliwych',
+                    '📢 Rzecznik Prasowy Mikołaja',
+                    '😴 Inspektor ds. Jakości Drzemek Elfów'
+                ]
+            },
+            11: {
+                cat: 'BAROMETR ENERGII',
+                icon: '⚡',
+                title: 'Piątkowy Barometr Energii People',
+                weekend: false,
+                type: 'energy',
+                rebusId: 3,
+                giftTitle: 'Prezent: Piątkowy Raport Baterii Zespołu People!',
+                giftText: 'Sprawdźmy, na jakim procencie baterii jedzie dziś ekipa People! Ustaw suwak poziomu energii (od 1% do 100%) i dodaj opcjonalny krótki komentarz – wszystko widać na żywo razem ze średnią zespołu. Pamiętaj: w piątek nawet 20% baterii to nadal świetny wynik! ⚡☕'
+            },
+            12: {
+                cat: 'WEEKEND / CIEKAWOSTKA',
+                icon: '🦌',
+                title: 'Tajemnica zaprzęgu Świętego Mikołaja',
+                weekend: true,
+                type: 'relax',
+                giftTitle: 'Prezent weekendowy: Biologiczna zagadka z Laponii!',
+                giftText: 'Kto tak naprawdę ciągnie sanie Świętego Mikołaja w grudniową noc?',
+                facts: [
+                    {
+                        head: '🦌 Samce, samice i zimowe poroże',
+                        body: 'Renifery to jedyny gatunek jeleniowatych, u którego poroże mają zarówno samce, jak i samice. Dorosłe samce zrzucają poroże jesienią lub na początku zimy, natomiast samice zachowują je przez całą zimę aż do wiosny!'
+                    },
+                    {
+                        head: '❄️ Ważny wyjątek w zaprzęgu Mikołaja',
+                        body: 'Jest jeszcze jeden ważny wyjątek: wykastrowane samce (woły), które tradycyjnie były wykorzystywane przez rdzennych mieszkańców północy do ciągnięcia sań, również zachowują poroże aż do wiosny. Zatem zaprzęg Mikołaja składa się biologicznie z samic lub wykastrowanych samców! ✨'
+                    }
+                ]
+            },
+            13: {
+                cat: 'WEEKEND / ODPOCZYNEK',
+                icon: '👑',
+                title: 'Dawna Anglia – 12 dni świątecznego wolnego',
+                weekend: true,
+                type: 'relax',
+                giftTitle: 'Prezent niedzielny: Historyczne pozwolenie na relaks!',
+                giftText: 'Zima od wieków była czasem zwalniania tempa i ładowania baterii.',
+                facts: [
+                    {
+                        head: 'DAWNA ANGLIA – 12 DNI ŚWIĄTECZNEGO WOLNEGO 👑🛋️',
+                        body: 'Słynne „12 dni Świąt” (Twelve Days of Christmas) to nie tylko tytuł kolędy. W średniowiecznej i tudorowskiej Anglii był to najdłuższy czas wolny w roku – zawieszano wówczas większość prac polowych, a chłopi wracali do nich dopiero po Trzech Królach. Co więcej, w tym okresie zwyczajowo zakazywano kobietom przędzenia – zdarzało się wręcz, że ozdabiano kołowrotki kwiatami lub gałązkami, żeby nie dało się ich używać aż do 7 stycznia (tzw. Dnia Kądzieli). Skoro już wieki temu wiedziano, że zima jest od ładowania baterii, tym bardziej warto zwolnić dzisiaj!'
+                    },
+                    {
+                        head: '🛋️ Recepta na dzisiejszą niedzielę',
+                        body: 'Bo każdy z nas zasługuje na prawdziwy odpoczynek! Zrób dziś coś wyłącznie dla siebie – książka, serial, gorące kakao i zero pośpiechu są w 100% wskazane. 🛋️☕✨'
+                    }
+                ]
+            },
+            14: {
+                cat: 'KONKURS',
+                icon: '🏅',
+                title: 'Olimpiada GIF-owa',
+                weekend: false,
+                type: 'gif',
+                rebusId: 4,
+                giftTitle: 'Prezent: Złoty Medal za Przetrwanie Poniedziałku!',
+                giftText: 'Przed nami najważniejsze wydarzenie sportowe tej zimy: I Świąteczne Igrzyska Olimpijskie w kategorii PRZETRWANIE CODZIENNOŚCI! Wrzucamy GIF-y na nasz czat Teams!'
+            },
+            15: {
+                cat: 'INTEGRACJA / KINO',
+                icon: '🎬',
+                title: 'Studio ASEC Pictures – Świąteczny Przebój Roku!',
+                weekend: false,
+                type: 'poll',
+                giftTitle: '🎟️ Kupon na Rolę Pierwszoplanową!',
+                giftText: 'Studio ASEC Pictures kręci świąteczny przebój roku, otrzymujesz kupon na rolę pierwszoplanową! Daj znać, w jakim filmie Cię zobaczymy.',
+                intro: 'Wybierz produkcję (albo kilka!), w której chcesz zagrać główną rolę, albo dopisz własny tytuł poniżej! 🎬🍿',
+                pollTitle: '🎬 W jakim filmie Studio ASEC Pictures Cię zobaczymy?',
+                allowCustom: true,
+                customPlaceholder: 'Inne (podaj w jakim 😉)...',
+                options: [
+                    'Władca Pierników: Drużyna Makowca',
+                    'Szklana Bombka',
+                    'Szybcy i Świąteczni',
+                    'Elf z Wall Street',
+                    'Piraci z Laponii: Klątwa Rodzynek w Serniku',
+                    'Mission Impossible: Rozplątać Lampki',
+                    'Mikołaj ubiera się u Prady',
+                    'Kevin sam w biurze',
+                    'Kac Laponia',
+                    '50 twarzy Grincha'
+                ]
+            },
+            16: {
+                cat: 'INTEGRACJA',
+                icon: '🎁',
+                title: 'Wirtualna paczka ratunkowa dla człowieka',
+                weekend: false,
+                type: 'board',
+                giftTitle: 'Prezent: Wspólny Zestaw Przetrwania Peoplemas!',
+                giftText: 'Grudzień potrafi być piękny, magiczny i… momentami wymagający dodatkowego wyposażenia. Stwórzmy wspólną, wirtualną paczkę przetrwania dla naszej ekipy!',
+                intro: 'Każdy dorzuca do naszej paczki jedną rzecz – prawdziwą, niematerialną albo kompletnie szaloną (np. „nieskończony zapas cierpliwości”, „kocyk odporny na poniedziałki”, „10 dodatkowych godzin snu”, „pilot do cofania niezręcznych wypowiedzi”). Co dorzucasz? 🎁',
+                boardTitle: '🎁 Zawartość naszej Paczki Ratunkowej',
+                inputPlaceholder: 'Dorzucam do paczki...',
+                buttonLabel: 'Dorzuć do paczki 🎁'
+            },
+            17: {
+                cat: 'DOCENIANIE',
+                icon: '🦸‍♀️',
+                title: 'Przypominajka o supermocach',
+                weekend: false,
+                type: 'pairBoard',
+                giftTitle: 'Prezent: Peleryna Superbohatera People!',
+                giftText: 'Nie każdy bohater nosi pelerynę. Niektórzy po prostu potrafią wysłuchać bez oceniania, dodać otuchy, rozładować napięcie jednym zdaniem, znaleźć rozwiązanie albo rozśmieszyć dokładnie wtedy, gdy tego najbardziej potrzeba.',
+                intro: 'W naszej ekipie People bohaterów nie brakuje! Wpisz imię koleżanki lub kolegi z zespołu oraz supermoc, którą u niej/niego najbardziej cenisz. 🦸‍♀️✨',
+                boardTitle: '⚡ Galeria Supermocy Ekipy People',
+                targetPlaceholder: 'Imię koleżanki / kolegi z zespołu...',
+                msgPlaceholder: 'Jej/jego największa supermoc to...',
+                buttonLabel: 'Doceniam supermoc ⚡'
+            },
+            18: {
+                cat: 'BENEFIT NA 2027',
+                icon: '🎟️',
+                title: 'Kod H0H 0H0 i benefit na 2027',
+                weekend: false,
+                type: 'benefit2027',
+                rebusId: 5,
+                giftTitle: 'Ciekawostka: Oficjalny kod pocztowy Świętego Mikołaja!',
+                giftText: 'Od 1982 roku w Kanadzie Święty Mikołaj ma swój własny, prawdziwy kod pocztowy: H0H 0H0 (brzmi jak „Ho! Ho! Ho!”). Co roku Canada Post i tysiące wolontariuszy odpowiadają na ponad milion listów rocznie w ponad 30 językach – w tym również po polsku!',
+                benefits: [
+                    '✨ Zero spotkań, które mogły być mailem',
+                    '✨ Gdy mówię „jeszcze tylko jeden odcinek” na Netflixie, naprawdę idę spać po jednym odcinku',
+                    '✨ Każdy poniedziałek ma energię piątkowego popołudnia',
+                    '✨ Pamiętam imię nowo poznanej osoby dłużej niż 4 sekundy po przedstawieniu się',
+                    '✨ Zawsze znajduję wolną salkę lub budkę na calla za pierwszym podejściem',
+                    '✨ Zawsze pamiętam o dodaniu załącznika przed kliknięciem „Wyślij”',
+                    '✨ Zero „pilnych tematów na już” w piątek o 15:55'
+                ]
+            },
+            19: {
+                cat: 'WEEKEND / CIEKAWOSTKA',
+                icon: '✉️',
+                title: 'Pierwsza kartka świąteczna w historii',
+                weekend: true,
+                type: 'relax',
+                rebusId: 6,
+                giftTitle: 'Prezent weekendowy: Jak brak czasu stworzył piękną tradycję!',
+                giftText: 'Jeśli w grudniu brakuje Ci czasu na odpisywanie wszystkim znajomym, masz coś wspólnego z wynalazcą kartek świątecznych!',
+                facts: [
+                    {
+                        head: '✉️ Londyn, 1843 rok – pierwszy „gotowiec” świąteczny',
+                        body: 'W 1843 roku w Londynie brytyjski urzędnik i działacz społeczny Sir Henry Cole był tak zapracowany przed świętami, że nie zdążył napisać długich listów do wszystkich znajomych. Zlecił więc artyście Johnowi Callcottowi Horsleyowi zaprojektowanie pierwszej drukowanej kartki świątecznej z napisem „A Merry Christmas and a Happy New Year to You”. Wydrukowano ok. 1000 egzemplarzy – a dziś zachowane oryginały osiągają na aukcjach ceny kilkudziesięciu tysięcy funtów!'
+                    },
+                    {
+                        head: '☕ Sobota w rytmie slow',
+                        body: 'Nie musisz dziś pisać stu listów – wystarczy chwila spokoju, ciepła herbata i przyjemna sobota bez pośpiechu. ✨'
+                    }
+                ]
+            },
+            20: {
+                cat: 'WEEKEND / ODPOCZYNEK',
+                icon: '🧦',
+                title: 'Weekend bez wyrzutów sumienia',
+                weekend: true,
+                type: 'coupon',
+                rebusId: 7,
+                giftTitle: 'Oficjalna wiadomość od Świątecznego Departamentu Odpoczynku',
+                giftText: 'Nie musisz być idealny/a. Nie musisz mieć perfekcyjnego domu, perfekcyjnych prezentów, perfekcyjnej choinki ani perfekcyjnego planu na życie. Odpoczynek to nie nagroda za produktywność – to podstawowa potrzeba każdego człowieka (i elfa!). 🧦💛'
+            },
+            21: {
+                cat: 'PRZESILENIE ZIMOWE / MAGIA',
+                icon: '🔮',
+                title: 'Przesilenie Zimowe: Rozświetlamy Najdłuższą Noc Roku!',
+                weekend: false,
+                type: 'solstice',
+                rebusId: 8,
+                giftTitle: 'Astronomia + Tradycja Ognisk + Magiczna Kula Śnieżna',
+                giftText: 'Dziś mamy przesilenie zimowe – astronomiczny najkrótszy dzień i najdłuższą noc w roku! 21 grudnia w Polsce słońce świeci zaledwie ok. 7 godzin i 42 minuty (w Warszawie wschodzi o 7:44, a zachodzi już o 15:26!). Ale mamy najlepszą wiadomość: od jutra dzień zaczyna się wydłużać – każda kolejna doba dodaje coraz więcej światła! ☀️\n\nDawniej w tę najdłuższą noc ludzie rozpalali ogniska, żeby symbolicznie przywołać słońce, a przy trzaskającym ogniu wróżyli sobie pomyślność na nadchodzący rok. Potrząśnij naszą Magiczną Kulą Śnieżną – jednym kliknięciem wylosujesz lekką wróżbę na 2027 rok i zapalisz swoją gwiazdę na wspólnym niebie People!'
+            },
+            22: {
+                cat: 'CIEKAWOSTKA',
+                icon: '🪵',
+                title: 'Świąteczna ciekawostka z Katalonii: Caga Tió',
+                weekend: false,
+                type: 'relax',
+                rebusId: 9,
+                giftTitle: 'Prezent: Uśmiechnięty pieniek Tió de Nadal!',
+                giftText: 'Jeśli myślisz, że świąteczne tradycje wszędzie wyglądają podobnie, poznaj katalońskiego Caga Tió!',
+                facts: [
+                    {
+                        head: '🪵 Caga Tió (Tió de Nadal) w czerwonej czapeczce',
+                        body: 'W Katalonii od początku grudnia w domach pojawia się Caga Tió – drewniany pieniek z namalowaną uśmiechniętą buzią, czerwoną czapeczką (barretiną) i ciepłym kocykiem. Przez cały grudzień dzieci go „dokarmiają” skórkami mandarynek i orzechami, żeby w Wigilię – po zaśpiewaniu wesołej piosenki – pod kocykiem pojawiły się słodycze i drobne upominki!'
+                    },
+                    {
+                        head: '😉 Na ostatniej prostej',
+                        body: 'Nie wszystko musi być dopięte na ostatni guzik – czasem wystarczy, że guzik po prostu trzyma! Już jutro Wielki Finał! 😉'
+                    }
+                ]
+            },
+            23: {
+                cat: 'WIELKI FINAŁ',
+                icon: '🎉',
+                title: 'Wielki Finał Peoplemas 2026',
+                weekend: false,
+                type: 'finale',
+                giftTitle: '❤️ Najważniejszy prezent: nasza świetna ekipa!',
+                giftText: 'Choć grudzień pędzi jak renifer po podwójnym espresso, za każdym ekranem, mailem i spotkaniem kryje się po prostu świetny człowiek – ktoś, z kim można pogadać, pośmiać się i wzajemnie sobie kibicować.',
+                pollTitle: 'Na finał poznajmy się jeszcze lepiej – na co najbardziej czekasz w te święta? 👇',
+                allowCustom: true,
+                customPlaceholder: 'Dopisz, na co jeszcze najbardziej czekasz w święta...',
+                options: [
+                    '🥟 Na legalne jedzenie pierogów na śniadanie, obiad i kolację przez 4 dni z rzędu',
+                    '📺 Na maraton Kevina i świątecznych klasyków, mimo że znam każdą kwestię na pamięć',
+                    '⏳ Na słynną strefę bezczasu między Świętami a Sylwestrem, kiedy nikt nie wie, czy to wtorek, czy sobota',
+                    '☕ Na grzańca, zimową herbatę i zero wyrzutów sumienia za dodatkową porcję makowca',
+                    '🗣️ Na coroczny szczyt ekspertów przy stole, którzy w 10 minut rozwiążą problemy gospodarki, pogody i polskiej piłki',
+                    '📉 Na spadek liczby kroków na zegarku do imponujących 180 dziennie (trasa: łóżko – lodówka – kanapa)',
+                    '🔇 Na ten błogi moment, gdy mój mózg wreszcie przestaje słyszeć fantomowy dźwięk powiadomienia z Teamsów'
+                ]
+            },
+            24: {
+                cat: 'WIGILIA • OUT OF OFFICE',
+                icon: '🥟',
+                title: 'Poza biurem! 🥟🎄 Siedzimy przy świątecznym stole',
+                weekend: true,
+                type: 'ooo',
+                giftTitle: 'Wesołych Świąt! Tryb Out of Office aktywny! 🎄✨',
+                giftText: 'Laptopy zamknięte, powiadomienia wyciszone, a na stole królują pierogi, barszcz i makowiec! Życzymy magicznej, spokojnej i pełnej ciepła Wigilii. Do zobaczenia po świętach!'
+            }
+        };
+
+        // =========================================================================
+        // 2. STAN APLIKACJI: DANE INDYWIDUALNE (LOCALSTORAGE) + WSPÓLNE (FIRESTORE)
+        // =========================================================================
+        function createEmptyPersonalState() {
+            return {
+                openedDays: [],
+                solvedRebuses: [],
+                myBingoChecked: []
+            };
+        }
+
+        function createEmptySharedView() {
+            return {
+                polls: {},
+                boards: {},
+                bingo: [],
+                ecoList: [],
+                energyList: [],
+                benefits: [],
+                solsticeStars: []
+            };
+        }
+
+        let personalState = createEmptyPersonalState();
+        let sharedEntries = [];
+        let appState = Object.assign(createEmptyPersonalState(), createEmptySharedView());
+        let currentUserName = '';
+        let currentMode = 'preview';
+        let activeModalDay = null;
+        let myBingoChecked = new Set();
+        let selectedEnergyValue = 70;
+        let elfJokeIdx = 0;
+        let elfOnRight = false;
+        let elfActionIndex = 0;
+        let isElfActionRunning = false;
+        let elfActionTimers = [];
+
+        let fbDb = null;
+        let fbAuth = null;
+        let fbEntriesCol = null;
+        let fbReady = false;
+
+        function setSyncPill(mode) {
+            const pill = document.getElementById('sync-status-pill');
+            if (!pill) return;
+            if (mode === 'live') {
+                pill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-300 text-[11px] font-extrabold text-emerald-900';
+                pill.textContent = '🟢 Synchronizacja na żywo (baza wspólna)';
+            } else {
+                pill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-300 text-[11px] font-extrabold text-amber-900';
+                pill.textContent = '🟡 Tryb lokalny';
+            }
+        }
+
+        function rebuildAppState() {
+            const view = createEmptySharedView();
+            const sorted = sharedEntries.slice().sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+            const bingoByUser = new Map();
+            const ecoByUser = new Map();
+            const energyByUser = new Map();
+
+            for (const entry of sorted) {
+                if (entry.entryType === 'poll') {
+                    const dayKey = entry.day;
+                    if (!view.polls[dayKey]) view.polls[dayKey] = [];
+                    view.polls[dayKey].push(entry);
+                } else if (entry.entryType === 'board') {
+                    const dayKey = entry.day;
+                    if (!view.boards[dayKey]) view.boards[dayKey] = [];
+                    view.boards[dayKey].push(entry);
+                } else if (entry.entryType === 'bingo') {
+                    bingoByUser.set(entry.user, entry);
+                } else if (entry.entryType === 'eco') {
+                    if (!ecoByUser.has(entry.user)) ecoByUser.set(entry.user, entry);
+                } else if (entry.entryType === 'energy') {
+                    energyByUser.set(entry.user, entry);
+                } else if (entry.entryType === 'benefit') {
+                    view.benefits.push(entry);
+                } else if (entry.entryType === 'solstice') {
+                    view.solsticeStars.push(entry);
+                }
+            }
+
+            view.bingo = Array.from(bingoByUser.values());
+            view.ecoList = Array.from(ecoByUser.values());
+            view.energyList = Array.from(energyByUser.values());
+
+            appState = {
+                openedDays: personalState.openedDays,
+                solvedRebuses: personalState.solvedRebuses,
+                ...view
+            };
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function normalizeText(str) {
+            return String(str ?? '')
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-z0-9\s]/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function getActorName() {
+            return currentUserName.trim() || 'Anonimowy Elf';
+        }
+
+        function safeLocalGet(key) {
+            try { return window.localStorage.getItem(key); } catch (e) { return null; }
+        }
+        function safeLocalSet(key, val) {
+            try { window.localStorage.setItem(key, val); } catch (e) {}
+        }
+        function safeLocalRemove(key) {
+            try { window.localStorage.removeItem(key); } catch (e) {}
+        }
+
+        function persistPersonalState() {
+            personalState.myBingoChecked = Array.from(myBingoChecked);
+            safeLocalSet(PERSONAL_STORAGE_KEY, JSON.stringify(personalState));
+            rebuildAppState();
+        }
+
+        function loadLocalState() {
+            const rawPersonal = safeLocalGet(PERSONAL_STORAGE_KEY);
+            if (rawPersonal) {
+                try {
+                    const parsed = JSON.parse(rawPersonal);
+                    personalState = Object.assign(createEmptyPersonalState(), parsed);
+                    myBingoChecked = new Set(Array.isArray(personalState.myBingoChecked) ? personalState.myBingoChecked : []);
+                } catch (e) {
+                    personalState = createEmptyPersonalState();
+                    myBingoChecked = new Set();
+                }
+            }
+
+            const rawFallback = safeLocalGet(FALLBACK_SHARED_KEY);
+            if (rawFallback) {
+                try {
+                    const parsedShared = JSON.parse(rawFallback);
+                    if (Array.isArray(parsedShared)) sharedEntries = parsedShared;
+                } catch (e) {
+                    sharedEntries = [];
+                }
+            }
+
+            const savedName = safeLocalGet(NAME_KEY);
+            if (savedName) {
+                currentUserName = savedName;
+                const inp = document.getElementById('user-name-input');
+                if (inp) inp.value = savedName;
+                updateNameGreeting();
+            }
+
+            const savedLogo = safeLocalGet(LOGO_KEY);
+            if (savedLogo) applyCustomLogo(savedLogo);
+
+            rebuildAppState();
+        }
+
+        async function saveSharedEntry(entryData) {
+            const payload = { ...entryData, createdAt: Date.now() };
+            if (fbReady && fbEntriesCol && fbAuth && fbAuth.currentUser) {
+                try {
+                    await addDoc(fbEntriesCol, payload);
+                    return;
+                } catch (err) {
+                    console.warn('Zapis do Firestore nieudany, używam zapisu lokalnego:', err);
+                }
+            }
+            const localEntry = { id: 'local_' + Date.now() + '_' + Math.floor(Math.random() * 10000), ...payload };
+            sharedEntries.push(localEntry);
+            safeLocalSet(FALLBACK_SHARED_KEY, JSON.stringify(sharedEntries));
+            rebuildAppState();
+            refreshAllUI();
+        }
+
+        async function reactToSharedEntry(entryId, kind) {
+            const target = sharedEntries.find((item) => String(item.id) === String(entryId));
+            if (!target) return;
+            const nextVal = (target[kind] || 0) + 1;
+
+            if (fbReady && fbEntriesCol && fbAuth && fbAuth.currentUser && !String(entryId).startsWith('local_')) {
+                try {
+                    await updateDoc(doc(fbEntriesCol, String(entryId)), { [kind]: nextVal });
+                    return;
+                } catch (err) {
+                    console.warn('Aktualizacja reakcji w Firestore nieudana:', err);
+                }
+            }
+            target[kind] = nextVal;
+            safeLocalSet(FALLBACK_SHARED_KEY, JSON.stringify(sharedEntries));
+            rebuildAppState();
+            refreshAllUI();
+        }
+
+        // Izolowana inicjalizacja Firebase uruchamiana PO synchronicznym initApp()
+        async function initFirebase() {
+            try {
+                const firebaseConfig = typeof __firebase_config !== 'undefined' && __firebase_config
+                    ? (typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config)
+                    : null;
+
+                if (!firebaseConfig) {
+                    setSyncPill('local');
+                    return;
+                }
+
+                const appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'peoplemas-2026-asec';
+                const app = initializeApp(firebaseConfig);
+                fbAuth = getAuth(app);
+                fbDb = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(fbAuth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(fbAuth);
+                }
+
+                if (!fbAuth.currentUser) {
+                    setSyncPill('local');
+                    return;
+                }
+
+                fbEntriesCol = collection(fbDb, 'artifacts', appId, 'public', 'data', 'peoplemas_entries');
+                fbReady = true;
+
+                onSnapshot(
+                    fbEntriesCol,
+                    (snapshot) => {
+                        sharedEntries = snapshot.docs.map((docSnap) => ({
+                            id: docSnap.id,
+                            ...docSnap.data()
+                        }));
+                        setSyncPill('live');
+                        rebuildAppState();
+                        refreshAllUI();
+                    },
+                    (err) => {
+                        console.warn('Błąd subskrypcji Firestore, aktywny tryb lokalny:', err);
+                        fbReady = false;
+                        setSyncPill('local');
+                    }
+                );
+            } catch (err) {
+                console.warn('Tryb lokalny (Firebase niedostępny):', err);
+                fbReady = false;
+                setSyncPill('local');
+            }
+        }
+
+        // =========================================================================
+        // 3. TOASTY, KONFETTI, ŚNIEG I LAMPKI
+        // =========================================================================
+        function showToast(msg) {
+            const wrap = document.getElementById('toast-wrap');
+            if (!wrap) return;
+            const el = document.createElement('div');
+            el.className = 'px-4 py-3 rounded-2xl bg-[#174638] text-[#FFFDF8] border-2 border-[#FFD900] shadow-2xl text-xs sm:text-sm font-extrabold text-center';
+            el.textContent = msg;
+            wrap.appendChild(el);
+            setTimeout(() => {
+                el.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(8px)';
+                setTimeout(() => el.remove(), 360);
+            }, 2800);
+        }
+
+        let confettiParticles = [];
+        let confettiAnimating = false;
+
+        function launchConfetti(count = 65) {
+            const canvas = document.getElementById('confetti-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const colors = ['#FFD900', '#004FB6', '#E5B94C', '#E11D48', '#10B981', '#FFFFFF'];
+
+            for (let i = 0; i < count; i++) {
+                confettiParticles.push({
+                    x: canvas.width * (0.2 + Math.random() * 0.6),
+                    y: canvas.height * 0.35,
+                    vx: (Math.random() - 0.5) * 14,
+                    vy: -Math.random() * 11 - 3,
+                    size: 5 + Math.random() * 7,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rot: Math.random() * Math.PI * 2,
+                    vrot: (Math.random() - 0.5) * 0.25,
+                    life: 1
+                });
+            }
+
+            if (confettiAnimating) return;
+            confettiAnimating = true;
+
+            function step() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                confettiParticles = confettiParticles.filter((p) => p.life > 0.02);
+                for (const p of confettiParticles) {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.32;
+                    p.rot += p.vrot;
+                    p.life -= 0.014;
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, p.life);
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+                    ctx.restore();
+                }
+                if (confettiParticles.length > 0) {
+                    requestAnimationFrame(step);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    confettiAnimating = false;
+                }
+            }
+            requestAnimationFrame(step);
+        }
+
+        function initSnowAndLights() {
+            const strand = document.getElementById('lights-strand');
+            if (strand) {
+                const classes = ['bulb-warm', 'bulb-gold', 'bulb-crimson', 'bulb-emerald'];
+                const count = Math.max(14, Math.floor(window.innerWidth / 62));
+                for (let i = 0; i < count; i++) {
+                    const b = document.createElement('span');
+                    b.className = 'bulb ' + classes[i % classes.length];
+                    strand.appendChild(b);
+                }
+            }
+
+            const canvas = document.getElementById('snow-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let w = (canvas.width = window.innerWidth);
+            let h = (canvas.height = window.innerHeight);
+
+            const flakes = Array.from({ length: 75 }, () => ({
+                x: Math.random() * w,
+                y: Math.random() * h,
+                r: 1.2 + Math.random() * 2.8,
+                s: 0.45 + Math.random() * 1.15,
+                d: Math.random() * Math.PI * 2
+            }));
+
+            window.addEventListener('resize', () => {
+                w = canvas.width = window.innerWidth;
+                h = canvas.height = window.innerHeight;
+            });
+
+            function drawSnow() {
+                ctx.clearRect(0, 0, w, h);
+                ctx.fillStyle = 'rgba(255, 253, 248, 0.72)';
+                ctx.beginPath();
+                for (const f of flakes) {
+                    ctx.moveTo(f.x, f.y);
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    f.y += f.s;
+                    f.x += Math.sin(f.d) * 0.45;
+                    f.d += 0.012;
+                    if (f.y > h + 6) { f.y = -6; f.x = Math.random() * w; }
+                    if (f.x > w + 6) f.x = -6;
+                    if (f.x < -6) f.x = w + 6;
+                }
+                ctx.fill();
+                requestAnimationFrame(drawSnow);
+            }
+            requestAnimationFrame(drawSnow);
+        }
+
+        // =========================================================================
+        // 4. LOGIKA ODBLOKOWYWANIA DNI I RENDER SIATKI 24 OKIENEK
+        // =========================================================================
+        function isDayUnlocked(dayNum) {
+            if (currentMode === 'preview') return true;
+            const now = new Date();
+            if (now.getMonth() === 11) {
+                return now.getDate() >= dayNum;
+            }
+            return false;
+        }
+
+        function updateProgressUI() {
+            const openedCount = appState.openedDays.length;
+            const pct = Math.round((openedCount / 24) * 100);
+            const lbl = document.getElementById('progress-label');
+            const fill = document.getElementById('progress-fill');
+            if (lbl) lbl.textContent = `${openedCount} / 24`;
+            if (fill) fill.style.width = `${pct}%`;
+
+            const rebusCount = appState.solvedRebuses.length;
+            const headerBadge = document.getElementById('header-rebus-badge');
+            const modalCount = document.getElementById('rebus-modal-count');
+            if (headerBadge) headerBadge.textContent = `(${rebusCount}/9)`;
+            if (modalCount) modalCount.textContent = `(${rebusCount}/9)`;
+        }
+
+        function updateNameGreeting() {
+            const sub = document.getElementById('name-greeting-sub');
+            if (!sub) return;
+            if (currentUserName.trim()) {
+                sub.innerHTML = `Cześć, <strong class="text-[#8E1F2F]">${escapeHtml(currentUserName.trim())}</strong>! Twoje imię będzie widoczne w ankietach i na tablicach 🎅`;
+            } else {
+                sub.textContent = 'Twoje imię będzie widoczne w ankietach i na tablicach 🎅';
+            }
+        }
+
+        function renderCalendar() {
+            const root = document.getElementById('calendar-root');
+            if (!root) return;
+            root.innerHTML = '';
+
+            WEEKS.forEach((week) => {
+                const section = document.createElement('section');
+                section.className = 'space-y-4';
+
+                const heading = document.createElement('div');
+                heading.className = 'flex items-center gap-3';
+                heading.innerHTML = `
+                    <span class="h-1 flex-1 rounded-full bg-gradient-to-r from-transparent via-[#E5B94C]/70 to-[#E5B94C]"></span>
+                    <h2 class="text-base sm:text-xl font-black tracking-wide text-[#FFD900] text-center drop-shadow px-2">${escapeHtml(week.title)}</h2>
+                    <span class="h-1 flex-1 rounded-full bg-gradient-to-l from-transparent via-[#E5B94C]/70 to-[#E5B94C]"></span>
+                `;
+                section.appendChild(heading);
+
+                const grid = document.createElement('div');
+                grid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4';
+
+                week.days.forEach((dayNum) => {
+                    const d = DAYS[dayNum];
+                    const unlocked = isDayUnlocked(dayNum);
+                    const opened = appState.openedDays.includes(dayNum);
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.dataset.day = String(dayNum);
+
+                    let tileClass = 'door-card ';
+                    if (dayNum === 23) tileClass += 'is-finale';
+                    else if (dayNum === 24) tileClass += 'is-ooo';
+                    else if (opened) tileClass += 'is-opened';
+                    else if (d.weekend) tileClass += 'is-weekend';
+                    else tileClass += TILE_THEMES[(dayNum - 1) % TILE_THEMES.length];
+
+                    if (!unlocked) tileClass += ' is-locked';
+                    btn.className = tileClass;
+
+                    const badgeColor = (opened || dayNum === 24)
+                        ? 'bg-[#174638]/10 text-[#174638] border-[#174638]/25'
+                        : 'bg-black/25 text-[#FFD900] border-[#FFD900]/40';
+
+                    const extraBadge = d.rebusId
+                        ? `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-black bg-[#FFD900] text-[#002F73]">🧩 Rebus #${d.rebusId}</span>`
+                        : '';
+
+                    const tableArt = dayNum === 24 ? `
+                        <div class="my-1.5 flex items-center justify-center">
+                            <svg viewBox="0 0 180 56" width="160" height="50" fill="none" aria-hidden="true">
+                                <rect x="14" y="34" width="152" height="12" rx="4" fill="#8E1F2F"/>
+                                <rect x="14" y="30" width="152" height="7" rx="3" fill="#FFFFFF" stroke="#E5B94C"/>
+                                <ellipse cx="52" cy="27" rx="16" ry="6" fill="#FDE68A" stroke="#B45309" stroke-width="1.5"/>
+                                <circle cx="92" cy="25" r="8" fill="#8E1F2F" stroke="#FFFFFF" stroke-width="1.5"/>
+                                <rect x="122" y="18" width="22" height="12" rx="3" fill="#92400E"/>
+                                <rect x="122" y="16" width="22" height="4" rx="2" fill="#FFFFFF"/>
+                                <circle cx="92" cy="8" r="4" fill="#FFD900"/>
+                            </svg>
+                        </div>
+                    ` : '';
+
+                    btn.innerHTML = `
+                        <div class="relative z-10 flex items-start justify-between gap-2">
+                            <div>
+                                <div class="text-3xl sm:text-4xl font-black leading-none">${dayNum}</div>
+                                <div class="text-[11px] font-bold opacity-85 mt-0.5">${WEEKDAYS_2026[dayNum]}</div>
+                            </div>
+                            <div class="flex flex-col items-end gap-1">
+                                <span class="text-2xl leading-none">${unlocked ? d.icon : '🔒'}</span>
+                                <span class="px-2 py-0.5 rounded-full border text-[10px] font-black uppercase tracking-wide ${badgeColor}">${escapeHtml(d.cat)}</span>
+                            </div>
+                        </div>
+                        ${tableArt}
+                        <div class="relative z-10 mt-3 space-y-1.5">
+                            <div class="text-sm font-extrabold leading-snug line-clamp-2">${escapeHtml(d.title)}</div>
+                            <div class="flex items-center justify-between gap-2 pt-1">
+                                ${extraBadge || `<span class="text-[11px] font-bold opacity-85">${opened ? '✅ Odkryto' : (unlocked ? '🎁 Rozpakuj prezent' : '⏳ Czeka na grudzień')}</span>`}
+                                <span class="text-xs font-black opacity-90">${unlocked ? 'Otwórz →' : '🔒'}</span>
+                            </div>
+                        </div>
+                    `;
+                    grid.appendChild(btn);
+                });
+
+                section.appendChild(grid);
+                root.appendChild(section);
+            });
+
+            updateProgressUI();
+        }
+
+        // =========================================================================
+        // 5. KOMPONENTY INTERAKTYWNE W OKIENKACH (REBUS, ANKIETY, TABLICE, BINGO, 21 XII)
+        // =========================================================================
+        function renderSingleRebusCard(rebus) {
+            const solved = appState.solvedRebuses.includes(rebus.id);
+            const dayTag = rebus.day ? ` (Okienko ${rebus.day} grudnia)` : '';
+            return `
+                <div class="p-4 rounded-2xl bg-gradient-to-br from-[#FFFDF5] to-[#EEF4FB] border-2 ${solved ? 'border-emerald-600' : 'border-[#E5B94C]'} space-y-3" data-rebus-card="${rebus.id}">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-black uppercase tracking-wider text-[#004FB6]">🧩 Rebus #${rebus.id}${dayTag}</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-black ${solved ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">
+                            ${solved ? '✅ Rozwiązany' : 'Do odgadnięcia'}
+                        </span>
+                    </div>
+                    <div class="text-2xl sm:text-3xl text-center py-3 px-2 rounded-xl bg-white border border-slate-200 tracking-wide shadow-inner">
+                        ${escapeHtml(rebus.emoji)}
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" data-action="toggle-hint" data-rebus="${rebus.id}" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-extrabold text-xs cursor-pointer transition">
+                            💡 Mała podpowiedź
+                        </button>
+                        <button type="button" data-action="reveal-answer" data-rebus="${rebus.id}" class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold text-xs cursor-pointer transition">
+                            🎁 Pokaż rozwiązanie
+                        </button>
+                    </div>
+                    <div id="rebus-hint-${rebus.id}" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-xs font-bold text-amber-950">
+                        💡 Podpowiedź: ${escapeHtml(rebus.hint)}
+                    </div>
+                    <div id="rebus-answer-${rebus.id}" class="${solved ? '' : 'hidden'} p-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-xs font-black text-emerald-900">
+                        ✅ Rozwiązanie: ${escapeHtml(rebus.answer)}
+                    </div>
+                    <form class="flex gap-2" data-rebus-form="${rebus.id}">
+                        <input type="text" placeholder="Wpisz odpowiedź..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold text-[#1F2933] focus:outline-none focus:border-[#004FB6]">
+                        <button type="submit" class="px-3.5 py-2 rounded-xl bg-[#004FB6] hover:bg-[#003A88] text-white font-black text-xs sm:text-sm cursor-pointer">Sprawdź</button>
+                    </form>
+                </div>
+            `;
+        }
+
+        function bindRebusEvents(container) {
+            container.querySelectorAll('[data-action="toggle-hint"]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.rebus;
+                    const box = container.querySelector(`#rebus-hint-${id}`);
+                    if (box) box.classList.toggle('hidden');
+                });
+            });
+
+            container.querySelectorAll('[data-action="reveal-answer"]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const id = Number(btn.dataset.rebus);
+                    const box = container.querySelector(`#rebus-answer-${id}`);
+                    if (box) box.classList.remove('hidden');
+                    if (!personalState.solvedRebuses.includes(id)) {
+                        personalState.solvedRebuses.push(id);
+                        persistPersonalState();
+                        updateProgressUI();
+                    }
+                });
+            });
+
+            container.querySelectorAll('[data-rebus-form]').forEach((form) => {
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const id = Number(form.dataset.rebusForm);
+                    const rebus = REBUSES.find((r) => r.id === id);
+                    const input = form.querySelector('input');
+                    const val = normalizeText(input.value);
+                    if (!val || !rebus) return;
+
+                    const ok = rebus.accepts.some((a) => normalizeText(a) === val || val.includes(normalizeText(a)));
+                    if (ok) {
+                        if (!personalState.solvedRebuses.includes(id)) {
+                            personalState.solvedRebuses.push(id);
+                            persistPersonalState();
+                        }
+                        launchConfetti(45);
+                        showToast(`Brawo! Rozwiązano Rebus #${id}: ${rebus.answer} 🎉`);
+                        refreshAllUI();
+                    } else {
+                        showToast('Prawie! Kliknij „💡 Mała podpowiedź” lub spróbuj jeszcze raz 😉');
+                    }
+                });
+            });
+        }
+
+        function renderRebusModal() {
+            const body = document.getElementById('rebus-modal-body');
+            if (!body) return;
+            body.innerHTML = REBUSES.map(renderSingleRebusCard).join('');
+            bindRebusEvents(body);
+            updateProgressUI();
+        }
+
+        function getBingoRank(count) {
+            if (count <= 2) return '❄️ Świąteczny Rozgrzewacz';
+            if (count <= 5) return '🎄 Świąteczny Początkujący';
+            if (count <= 8) return '🧝‍♂️ Certyfikowany Elf Grudnia';
+            return '👑 Legenda Grudnia People';
+        }
+
+        function getEnergyLabel(val) {
+            if (val <= 15) return 'Tryb oszczędzania energii – kawa pilnie potrzebna! ☕';
+            if (val <= 35) return 'Jeszcze żyję, ale nie pytaj o trudne rzeczy 😅';
+            if (val <= 60) return 'Stabilnie! Do 16:00 jakoś dociągnę 💪';
+            if (val <= 85) return 'Dobra piątkowa energia, widać już weekend! ✨';
+            return 'Świecę jaśniej niż nos Rudolfa! 🔴⚡';
+        }
+
+        function renderPollSection(dayNum, d) {
+            const votes = appState.polls[dayNum] || [];
+            const counts = {};
+            d.options.forEach((opt) => { counts[opt] = []; });
+            votes.forEach((v) => {
+                if (!counts[v.option]) counts[v.option] = [];
+                const label = v.target ? `${v.user} → ${v.target}` : v.user;
+                counts[v.option].push(label);
+            });
+            const total = votes.length || 1;
+
+            const optionsHtml = Object.keys(counts).map((opt) => {
+                const voters = counts[opt];
+                const pct = votes.length ? Math.round((voters.length / total) * 100) : 0;
+                const votersText = voters.length ? voters.map(escapeHtml).join(', ') : 'Kliknij, aby zagłosować jako pierwsza/y!';
+                return `
+                    <button type="button" data-poll-opt="${escapeHtml(opt)}" class="w-full text-left p-3.5 rounded-2xl bg-white hover:bg-[#FFFBF0] border-2 border-slate-200 hover:border-[#E5B94C] transition cursor-pointer space-y-1.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <span class="font-extrabold text-[#1F2933] text-xs sm:text-sm">${escapeHtml(opt)}</span>
+                            <span class="shrink-0 px-2.5 py-0.5 rounded-full bg-[#004FB6]/10 text-[#004FB6] font-black text-xs">${voters.length} (${pct}%)</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                            <div class="h-full rounded-full bg-gradient-to-r from-[#004FB6] to-[#E5B94C]" style="width:${pct}%"></div>
+                        </div>
+                        <div class="text-[11px] font-semibold text-slate-600">👥 ${votersText}</div>
+                    </button>
+                `;
+            }).join('');
+
+            const targetInput = d.allowTarget ? `
+                <input id="poll-target-input" type="text" maxlength="50" placeholder="${escapeHtml(d.targetPlaceholder)}" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-[#004FB6] focus:outline-none bg-white text-xs sm:text-sm font-bold">
+            ` : '';
+
+            const customForm = d.allowCustom ? `
+                <form id="poll-custom-form" class="flex flex-col sm:flex-row gap-2 pt-2">
+                    <input id="poll-custom-input" type="text" maxlength="120" placeholder="${escapeHtml(d.customPlaceholder || 'Wpisz własną odpowiedź...')}" class="flex-1 px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-[#004FB6] focus:outline-none bg-white text-xs sm:text-sm font-bold">
+                    <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#004FB6] hover:bg-[#003A88] text-white font-black text-xs sm:text-sm cursor-pointer">Dodaj własną ✨</button>
+                </form>
+            ` : '';
+
+            return `
+                <div class="p-4 sm:p-5 rounded-2xl bg-[#F6F1E6] border border-[#E5B94C]/60 space-y-3">
+                    <div class="font-black text-[#174638] text-sm sm:text-base">${escapeHtml(d.pollTitle)}</div>
+                    ${targetInput}
+                    <div class="space-y-2.5">${optionsHtml}</div>
+                    ${customForm}
+                </div>
+            `;
+        }
+
+        function renderBoardItems(dayNum) {
+            const items = appState.boards[dayNum] || [];
+            if (!items.length) {
+                return `<div class="p-4 rounded-xl bg-white/80 border border-dashed border-slate-300 text-center text-xs sm:text-sm font-bold text-slate-500">Bądź pierwszą osobą, która doda swój wpis! ✨</div>`;
+            }
+            return items.slice().reverse().map((item) => `
+                <div class="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span class="font-black text-[#004FB6]">🎅 ${escapeHtml(item.user)}${item.target ? ` → <span class="text-[#8E1F2F]">${escapeHtml(item.target)}</span>` : ''}</span>
+                    </div>
+                    <div class="text-sm font-semibold text-[#1F2933] whitespace-pre-line">${escapeHtml(item.text)}</div>
+                    <div class="flex items-center gap-2 pt-1">
+                        <button type="button" data-react="likes" data-item="${item.id}" class="px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-extrabold cursor-pointer">❤️ ${item.likes || 0}</button>
+                        <button type="button" data-react="laughs" data-item="${item.id}" class="px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-extrabold cursor-pointer">😂 ${item.laughs || 0}</button>
+                        <button type="button" data-react="trees" data-item="${item.id}" class="px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-extrabold cursor-pointer">🎄 ${item.trees || 0}</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openDayModal(dayNum) {
+            const d = DAYS[dayNum];
+            if (!d) return;
+
+            if (!isDayUnlocked(dayNum)) {
+                showToast(`Okienko ${dayNum} grudnia otworzy się dopiero ${dayNum} grudnia! (Przełącz na Tryb Podglądu, aby podejrzeć wszystkie) 🔒`);
+                return;
+            }
+
+            activeModalDay = dayNum;
+            if (!personalState.openedDays.includes(dayNum)) {
+                personalState.openedDays.push(dayNum);
+                persistPersonalState();
+                renderCalendar();
+            }
+
+            if (dayNum === 23 || dayNum === 24) {
+                launchConfetti(85);
+            }
+
+            document.getElementById('day-modal-meta').textContent = `${dayNum} GRUDNIA 2026 (${WEEKDAYS_2026[dayNum]}) • ${d.cat}`;
+            document.getElementById('day-modal-title').textContent = `${d.icon} ${d.title}`;
+
+            const body = document.getElementById('day-modal-body');
+            let html = '';
+
+            // Sekcja prezentu (z opcjonalnym SVG dla 1 grudnia)
+            const day1Svg = d.hasCalendarSvg ? `
+                <svg viewBox="0 0 110 86" width="96" height="75" fill="none" class="shrink-0" aria-hidden="true">
+                    <rect x="6" y="10" width="98" height="70" rx="10" fill="#8E1F2F" stroke="#E5B94C" stroke-width="2.5"/>
+                    <rect x="14" y="20" width="22" height="22" rx="4" fill="#FFFDF8" stroke="#E5B94C" stroke-width="1.5"/>
+                    <text x="25" y="35" text-anchor="middle" fill="#174638" font-size="11" font-weight="900">1</text>
+                    <rect x="44" y="20" width="22" height="22" rx="4" fill="#FFD900" stroke="#004FB6" stroke-width="1.5"/>
+                    <text x="55" y="35" text-anchor="middle" fill="#004FB6" font-size="11" font-weight="900">24</text>
+                    <rect x="74" y="20" width="22" height="22" rx="4" fill="#174638" stroke="#E5B94C" stroke-width="1.5"/>
+                    <text x="85" y="35" text-anchor="middle" fill="#FFD900" font-size="11" font-weight="900">★</text>
+                    <circle cx="28" cy="60" r="8" fill="#D97706"/>
+                    <circle cx="55" cy="60" r="8" fill="#B45309"/>
+                    <circle cx="82" cy="60" r="8" fill="#D97706"/>
+                </svg>
+            ` : '';
+
+            html += `
+                <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#FFF8DC] via-[#FFFDF8] to-[#EEF5FC] border-2 border-[#E5B94C] flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                    ${day1Svg}
+                    <div class="space-y-1.5 flex-1">
+                        <div class="text-xs font-black uppercase tracking-wider text-[#8E1F2F]">🎁 Twój dzisiejszy prezent</div>
+                        <div class="text-base sm:text-lg font-black text-[#002F73]">${escapeHtml(d.giftTitle)}</div>
+                        <p class="text-sm font-medium text-slate-700 whitespace-pre-line">${escapeHtml(d.giftText)}</p>
+                    </div>
+                </div>
+            `;
+
+            if (d.intro) {
+                html += `<p class="text-slate-700 font-medium whitespace-pre-line">${escapeHtml(d.intro)}</p>`;
+            }
+
+            if (d.type === 'poll') {
+                html += renderPollSection(dayNum, d);
+            } else if (d.type === 'bingo') {
+                const checkedCount = myBingoChecked.size;
+                const boardHtml = appState.bingo.length
+                    ? appState.bingo.slice().reverse().map((b) => `
+                        <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-bold">
+                            <span>🎅 ${escapeHtml(b.user)}</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-[#174638] text-[#FFD900] font-black">${b.count}/10 • ${escapeHtml(b.rank)}</span>
+                        </div>
+                    `).join('')
+                    : `<div class="text-xs font-bold text-slate-500 text-center py-3">Zapisz swój wynik jako pierwsza/y!</div>`;
+
+                html += `
+                    <div class="p-4 rounded-2xl bg-[#F6F1E6] border border-[#E5B94C]/60 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-black text-[#174638]">🎯 Kliknij pola, które już zaliczyłeś/aś:</span>
+                            <span class="px-3 py-1 rounded-full bg-[#004FB6] text-white text-xs font-black">${checkedCount}/10 • ${escapeHtml(getBingoRank(checkedCount))}</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            ${BINGO_ITEMS.map((txt, idx) => {
+                                const isChecked = myBingoChecked.has(idx);
+                                return `
+                                    <button type="button" data-bingo-idx="${idx}" class="bingo-cell ${isChecked ? 'checked' : ''}">
+                                        <span>${escapeHtml(txt)}</span>
+                                        <span class="absolute top-2.5 right-2.5 w-6 h-6 rounded-full flex items-center justify-center text-xs font-black ${isChecked ? 'bg-[#174638] text-[#FFD900]' : 'bg-slate-100 text-slate-400'}">${isChecked ? '✓' : ''}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                            <button id="save-bingo-btn" type="button" class="px-5 py-2.5 rounded-xl bg-[#8E1F2F] hover:bg-[#701624] text-white font-black text-xs sm:text-sm shadow cursor-pointer">
+                                Zapisz mój wynik Bingo na tablicy ✨
+                            </button>
+                        </div>
+                        <div class="space-y-2 pt-2 border-t border-slate-300/60">
+                            <div class="text-xs font-black uppercase tracking-wider text-slate-600">🏆 Tablica wyników Bingo People (${appState.bingo.length})</div>
+                            <div class="space-y-2">${boardHtml}</div>
+                        </div>
+                    </div>
+                `;
+            } else if (d.type === 'eco') {
+                const members = appState.ecoList.length
+                    ? appState.ecoList.map((e) => `<span class="px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-black">🔋 ${escapeHtml(e.user)}</span>`).join('')
+                    : `<span class="text-xs font-bold text-slate-500">Kliknij powyżej i dołącz do Klubu ECO-Mistrza!</span>`;
+                html += `
+                    <div class="p-5 rounded-2xl bg-gradient-to-br from-[#174638] to-[#003E8F] text-[#FFFDF8] border-2 border-[#FFD900] text-center space-y-3 shadow-lg">
+                        <div class="text-4xl">🏅🔋</div>
+                        <div class="text-lg sm:text-xl font-black text-[#FFD900]">OFICJALNA ODZNAKA TRYBU ECO-MISTRZA</div>
+                        <div class="text-xs sm:text-sm font-semibold opacity-95">10% baterii = 100% wartości! Niezależnie od tego, ile masz dziś energii do działania, robisz świetną robotę.</div>
+                        <button id="join-eco-btn" type="button" class="px-6 py-3 rounded-2xl bg-[#FFD900] hover:bg-yellow-300 text-[#002F73] font-black text-sm shadow-lg cursor-pointer transition">
+                            Przyjmuję Tryb ECO-Mistrza! 🔋✨
+                        </button>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-[#F6F1E6] border border-[#E5B94C]/60 space-y-2.5">
+                        <div class="text-xs font-black uppercase tracking-wider text-[#174638]">👥 Klub Trybu ECO-Mistrza na żywo (${appState.ecoList.length})</div>
+                        <div class="flex flex-wrap gap-2">${members}</div>
+                    </div>
+                `;
+            } else if (d.type === 'relax') {
+                html += `
+                    <div class="space-y-3">
+                        ${d.facts.map((f) => `
+                            <div class="p-4 rounded-2xl bg-white border-2 border-[#E5B94C]/50 shadow-sm space-y-1.5">
+                                <div class="font-black text-[#174638] text-sm sm:text-base">${escapeHtml(f.head)}</div>
+                                <p class="text-slate-700 font-medium text-sm">${escapeHtml(f.body)}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            } else if (d.type === 'coupon') {
+                html += `
+                    <div class="p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-[#8E1F2F] via-[#751828] to-[#174638] text-[#FFFDF8] border-4 border-dashed border-[#FFD900] text-center space-y-3 shadow-xl">
+                        <div class="text-xs font-black uppercase tracking-widest text-[#FFD900]">OFICJALNY, NIEPODRABIALNY DOKUMENT</div>
+                        <div class="text-2xl sm:text-3xl font-black">🎟️ KUPON NA NICNIEROBIENIE</div>
+                        <p class="text-xs sm:text-sm font-semibold text-amber-100 max-w-lg mx-auto">
+                            Uprawnia do minimum 15 minut (albo całego popołudnia!) bez poczucia winy, wypicia ciepłej kawy lub herbaty, kocyka, pyszności i pełnego relaksu. Kupon można realizować wielokrotnie – Mikołaj nie prowadzi ewidencji!
+                        </p>
+                        <button id="redeem-coupon-btn" type="button" class="px-6 py-2.5 rounded-2xl bg-[#FFD900] hover:bg-yellow-300 text-[#002F73] font-black text-sm shadow-lg cursor-pointer">
+                            Realizuję kupon teraz! 🎉🛋️
+                        </button>
+                    </div>
+                `;
+            } else if (d.type === 'board') {
+                html += `
+                    <div class="p-4 sm:p-5 rounded-2xl bg-[#F6F1E6] border border-[#E5B94C]/60 space-y-4">
+                        <div class="font-black text-[#174638]">${escapeHtml(d.boardTitle)}</div>
+                        <form id="board-form" class="space-y-2.5">
+                            <textarea id="board-text" rows="2" maxlength="320" placeholder="${escapeHtml(d.inputPlaceholder)}" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-[#004FB6] focus:outline-none bg-white text-sm font-semibold"></textarea>
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#004FB6] hover:bg-[#003A88] text-white font-black text-xs sm:text-sm cursor-pointer">${escapeHtml(d.buttonLabel)}</button>
+                        </form>
+                        <div class="space-y-2.5">${renderBoardItems(dayNum)}</div>
+                    </div>
+                `;
+            } else if (d.type === 'pairBoard') {
+                html += `
+                    <div class="p-4 sm:p-5 rounded-2xl bg-[#F6F1E6] border border-[#E5B94C]/60 space-y-4">
+                        <div class="font-black text-[#174638]">${escapeHtml(d.boardTitle)}</div>
+                        <form id="pair-board-form" class="space-y-2.5">
+                            <input id="pair-target" type="text" maxlength="60" placeholder="${escapeHtml(d.targetPlaceholder)}" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-[#004FB6] focus:outline-none bg-white text-sm font-bold">
+                            <textarea id="pair-text" rows="2" maxlength="320" placeholder="${escapeHtml(d.msgPlaceholder)}" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-[#004FB6] focus:outline-none bg-white text-sm font-semibold"></textarea>
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#8E1F2F] hover:bg-[#701624] text-white font-black text-xs sm:text-sm cursor-pointer">${escapeHtml(d.buttonLabel)}</button>
+                        </form>
+                        <div class="space-y-2.5">${renderBoardItems(dayNum)}</div>
+                    </div>
+                `;
+            } else if (d.type === 'roleBoard') {
+                html += `
+                    <div class="p-4 sm:p-5 rounded-2xl bg-[#F6F1E6] border border-[#E5B94C]/60 space-y-4">
+                        <div class="font-black text-[#174638]">${escapeHtml(d.boardTitle)}</div>
+                        <form id="role-board-form" class="space-y-2.5">
+                            <select id="role-select" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 bg-white text-sm font-bold">
+                                ${d.roles.map((r) => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('')}
+                            </select>
+                            <input id="role-person" type="text" maxlength="60" placeholder="Kogo z ekipy People nominujesz na to stanowisko?" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-[#004FB6] focus:outline-none bg-white text-sm font-bold">
+                            <input id="role-note" type="text" maxlength="160" placeholder="Opcjonalnie: krótkie uzasadnienie z uśmiechem..." class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-[#004FB6] focus:outline-none bg-white text-sm font-semibold">
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#174638] hover:bg-[#1F5746] text-white font-black text-xs sm:text-sm cursor-pointer">Nominuj w Fabryce Mikołaja 🎭</button>
+                        </form>
+                        <div class="space-y-2.5">${renderBoardItems(dayNum)}</div>
+                    </div>
+                `;
+            } else if (d.type === 'energy') {
+                const avg = appState.energyList.length
+                    ? Math.round(appState.energyList.reduce((acc, item) => acc + Number(item.value || 0), 0) / appState.energyList.length)
+                    : 0;
+                const listHtml = appState.energyList.length
+                    ? appState.energyList.slice().reverse().map((e) => `
+                        <div class="p-3 rounded-xl bg-white border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                            <div>
+                                <span class="font-black text-[#004FB6]">${escapeHtml(e.user)}</span>
+                                ${e.status ? `<span class="text-slate-600 font-semibold"> – „${escapeHtml(e.status)}”</span>` : ''}
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-950 font-black">⚡ ${e.value}%</span>
+                        </div>
+                    `).join('')
+                    : `<div class="text-xs font-bold text-slate-500 text-center py-3">Sprawdźmy pierwszy poziom baterii zespołu People!</div>`;
+
+                html += `
+                    <div class="p-4 sm:p-5 rounded-2xl bg-[#F6F1E6] border border-[#E5B94C]/60 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-xl bg-[#174638] text-[#FFFDF8]">
+                            <span class="font-extrabold text-sm">📊 Średnia bateria ekipy People dziś:</span>
+                            <span class="text-xl font-black text-[#FFD900]">${appState.energyList.length ? avg + '%' : '—'}</span>
+                        </div>
+                        <form id="energy-form" class="space-y-3">
+                            <div class="p-4 rounded-2xl bg-white border-2 border-slate-200 space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <label for="energy-slider" class="text-xs sm:text-sm font-black text-[#174638]">Twój aktualny poziom baterii:</label>
+                                    <span id="energy-slider-val" class="text-xl font-black text-[#004FB6]">${selectedEnergyValue}%</span>
+                                </div>
+                                <input id="energy-slider" type="range" min="1" max="100" value="${selectedEnergyValue}" class="w-full accent-[#004FB6] cursor-pointer">
+                                <div id="energy-slider-desc" class="text-xs font-bold text-slate-600">${escapeHtml(getEnergyLabel(selectedEnergyValue))}</div>
+                            </div>
+                            <input id="energy-status" type="text" maxlength="100" placeholder="Opcjonalny komentarz (np. po drugiej kawie będzie lepiej!)..." class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 bg-white text-xs sm:text-sm font-semibold">
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#004FB6] hover:bg-[#003A88] text-white font-black text-xs sm:text-sm cursor-pointer">Zapisz moją energię ⚡</button>
+                        </form>
+                        <div class="space-y-2 pt-2 border-t border-slate-300/60">${listHtml}</div>
+                    </div>
+                `;
+            } else if (d.type === 'gif') {
+                html += `
+                    <div class="p-5 rounded-2xl bg-gradient-to-br from-[#FFF9DB] to-[#EEF4FB] border-2 border-[#E5B94C] space-y-3">
+                        <div class="text-base font-black text-[#8E1F2F]">🏅 Konkurencja dnia:</div>
+                        <p class="font-extrabold text-[#1F2933]">„Ja, kiedy miałem/miałam dziś tylko jedną rzecz do zrobienia, a życie miało zupełnie inny plan.”</p>
+                        <ul class="list-disc pl-5 text-sm font-semibold text-slate-700 space-y-1">
+                            <li>Wrzuć swój najlepszy GIF bezpośrednio na nasz czat Teams!</li>
+                            <li>Bez słów, bez tłumaczeń – liczy się kreatywność i trafność.</li>
+                            <li>🥇 Złoty GIF • 🥈 Srebrny GIF • 🥉 Brązowy GIF i wieczna chwała do końca roku!</li>
+                        </ul>
+                    </div>
+                `;
+            } else if (d.type === 'benefit2027') {
+                const latestMine = appState.benefits.slice().reverse().find((b) => b.user === getActorName());
+                const listHtml = appState.benefits.length
+                    ? appState.benefits.slice().reverse().map((b) => `
+                        <div class="p-3 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-bold">
+                            <span class="text-[#004FB6] font-black">🎟️ ${escapeHtml(b.user)}:</span> ${escapeHtml(b.text)}
+                        </div>
+                    `).join('')
+                    : `<div class="text-xs font-bold text-slate-500 text-center py-2">Odbierz swój imienny Kupon na 2027 jako pierwsza/y!</div>`;
+
+                html += `
+                    <div class="p-4 sm:p-5 rounded-2xl bg-[#F6F1E6] border border-[#E5B94C]/60 space-y-4">
+                        <div class="font-black text-[#174638]">🎟️ KUPON NA benefit DO SPEŁNIENIA W 2027! 🎟️ plus kolejny rebus</div>
+                        <div class="grid grid-cols-1 gap-2">
+                            ${d.benefits.map((b) => `
+                                <button type="button" data-benefit-opt="${escapeHtml(b)}" class="text-left p-3 rounded-xl bg-white hover:bg-[#FFF9DB] border-2 border-slate-200 hover:border-[#E5B94C] text-xs sm:text-sm font-bold cursor-pointer transition">
+                                    ${escapeHtml(b)}
+                                </button>
+                            `).join('')}
+                        </div>
+                        <form id="benefit-custom-form" class="flex flex-col sm:flex-row gap-2">
+                            <input id="benefit-custom-input" type="text" maxlength="140" placeholder="Albo wpisz własny wymarzony benefit na 2027..." class="flex-1 px-3.5 py-2.5 rounded-xl border-2 border-slate-200 bg-white text-xs sm:text-sm font-bold">
+                            <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#8E1F2F] hover:bg-[#701624] text-white font-black text-xs sm:text-sm cursor-pointer">Odbierz Kupon 🎟️</button>
+                        </form>
+                        ${latestMine ? `
+                            <div class="p-4 rounded-2xl bg-gradient-to-r from-[#004FB6] to-[#174638] text-[#FFFDF8] border-2 border-dashed border-[#FFD900] text-center space-y-1">
+                                <div class="text-[11px] font-black uppercase tracking-widest text-[#FFD900]">IMIENNY KUPON NA ROK 2027</div>
+                                <div class="text-base font-black">Dla: ${escapeHtml(latestMine.user)}</div>
+                                <div class="text-sm font-bold text-amber-100">${escapeHtml(latestMine.text)}</div>
+                            </div>
+                        ` : ''}
+                        <div class="space-y-2 pt-2 border-t border-slate-300/60">
+                            <div class="text-xs font-black uppercase tracking-wider text-slate-600">📜 Odebrane Kupony Ekipy (${appState.benefits.length})</div>
+                            ${listHtml}
+                        </div>
+                    </div>
+                `;
+            } else if (d.type === 'solstice') {
+                const stars = appState.solsticeStars || [];
+                const skyLight = Math.min(0.45, stars.length * 0.04);
+                const starsMarkup = stars.map((s) => `
+                    <button type="button" data-star-id="${s.id}" style="left:${s.x}%; top:${s.y}%;" class="star-twinkle absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group cursor-pointer bg-transparent border-0 p-1" title="${escapeHtml(s.user)}: ${escapeHtml(s.fortune)}">
+                        <span class="text-xl sm:text-2xl drop-shadow-[0_0_10px_rgba(255,217,0,0.95)]">⭐</span>
+                        <span class="px-1.5 py-0.5 rounded bg-black/60 text-[#FFD900] text-[10px] font-black whitespace-nowrap">${escapeHtml(s.user)}</span>
+                    </button>
+                `).join('');
+
+                const starsListHtml = stars.length
+                    ? stars.slice().reverse().map((s) => `
+                        <div class="p-3 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-semibold">
+                            <span class="font-black text-[#004FB6]">⭐ ${escapeHtml(s.user)}:</span> ${escapeHtml(s.fortune)}
+                        </div>
+                    `).join('')
+                    : `<div class="text-xs font-bold text-slate-500 text-center py-2">Potrząśnij kulą i zapal pierwszą gwiazdę na niebie People! ✨</div>`;
+
+                html += `
+                    <div class="rounded-3xl overflow-hidden border-2 border-[#E5B94C] shadow-xl">
+                        <div class="relative h-64 sm:h-72 p-4 flex flex-col justify-between overflow-hidden" style="background: linear-gradient(180deg, rgba(11, 24, 52, ${1 - skyLight}) 0%, rgba(25, 58, 92, ${0.95 - skyLight * 0.5}) 70%, #16382C 100%);">
+                            <div class="relative z-10 flex items-center justify-between text-xs font-black text-[#FFD900]">
+                                <span>🌌 Wspólne Niebo People</span>
+                                <span>Świeci już ${stars.length} ${stars.length === 1 ? 'gwiazda' : 'gwiazd'} – zima nie ma szans!</span>
+                            </div>
+                            <div id="solstice-stars-layer" class="absolute inset-0 top-8 bottom-16">
+                                ${starsMarkup}
+                            </div>
+                            <div class="relative z-10 flex items-end justify-between">
+                                <span class="text-2xl opacity-80">🌲🎄🌲</span>
+                                <div class="flex flex-col items-center">
+                                    <svg viewBox="0 0 90 70" width="76" height="60" fill="none" aria-label="Ognisko przesilenia">
+                                        <circle cx="34" cy="24" r="2.2" fill="#FFD900" class="spark-dot"/>
+                                        <circle cx="56" cy="20" r="2" fill="#FB923C" class="spark-dot" style="animation-delay:0.5s"/>
+                                        <path d="M45 10 C56 26 62 36 56 48 C50 56 40 56 34 48 C28 36 34 26 45 10 Z" fill="#F97316" class="flame-anim"/>
+                                        <path d="M45 22 C51 32 54 39 50 47 C47 51 43 51 40 47 C36 39 39 32 45 22 Z" fill="#FFD900" class="flame-anim"/>
+                                        <rect x="20" y="50" width="50" height="8" rx="4" fill="#78350F" transform="rotate(8 45 54)"/>
+                                        <rect x="20" y="50" width="50" height="8" rx="4" fill="#92400E" transform="rotate(-8 45 54)"/>
+                                    </svg>
+                                </div>
+                                <span class="text-2xl opacity-80">🌲🎄🌲</span>
+                            </div>
+                        </div>
+
+                        <div class="p-4 sm:p-5 bg-[#F6F1E6] flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <div class="flex items-center gap-3">
+                                <div id="snow-globe-icon" class="w-16 h-16 rounded-full bg-gradient-to-br from-sky-100 via-white to-blue-200 border-4 border-[#004FB6] flex items-center justify-center text-3xl shadow-md shrink-0">🔮</div>
+                                <div>
+                                    <div class="font-black text-[#002F73] text-sm sm:text-base">Magiczna Kula Śnieżna 2027</div>
+                                    <div class="text-xs font-semibold text-slate-600">Zero pisania! Jedno kliknięcie losuje wróżbę i zapala Twoją gwiazdę.</div>
+                                </div>
+                            </div>
+                            <button id="shake-globe-btn" type="button" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-[#004FB6] to-[#174638] hover:brightness-110 text-[#FFD900] font-black text-xs sm:text-sm shadow-lg cursor-pointer shrink-0">
+                                🔮 Potrząśnij Kulą i zapal gwiazdę!
+                            </button>
+                        </div>
+                    </div>
+                    <div id="solstice-fortune-preview" class="hidden p-4 rounded-2xl bg-[#FFF8DC] border-2 border-[#E5B94C] text-sm font-extrabold text-[#1F2933]"></div>
+                    <div class="space-y-2">
+                        <div class="text-xs font-black uppercase tracking-wider text-slate-600">✨ Wylosowane wróżby na niebie People (${stars.length})</div>
+                        ${starsListHtml}
+                    </div>
+                `;
+            } else if (d.type === 'finale') {
+                html += `
+                    <div class="p-5 rounded-2xl bg-gradient-to-br from-[#8E1F2F] to-[#174638] text-[#FFFDF8] border-2 border-[#FFD900] space-y-3 shadow-lg">
+                        <div class="text-lg sm:text-xl font-black text-[#FFD900]">❤️ WIELKI FINAŁ PEOPLEMAS 2026 ❤️</div>
+                        <p class="text-sm font-medium leading-relaxed">
+                            Dziękujemy za cały ten wspólny rok – za życzliwość, codzienny dystans, masę świetnych rozmów, wzajemne wsparcie i wszystkie te momenty, kiedy jedno zdanie potrafiło rozładować napięcie i poprawić humor!
+                        </p>
+                        <div class="text-sm font-bold text-amber-100">Na Święta i Nowy Rok 2027 życzymy całej ekipie:</div>
+                        <ul class="list-disc pl-5 text-sm font-medium space-y-1 text-amber-50">
+                            <li>jak najwięcej powodów do śmiechu i ludzi, przy których można być sobą,</li>
+                            <li>spokoju, kiedy świat trochę przyspiesza, i energii do rzeczy naprawdę ważnych,</li>
+                            <li>jak najmniej spotkań, które mogły być krótkim mailem,</li>
+                            <li>i jak najwięcej wieczorów z myślą: „Ale to był dobry dzień!”.</li>
+                        </ul>
+                        <div class="pt-1 font-black text-[#FFD900]">Wesołych Świąt, pyszności i świętego spokoju! 🎄✨</div>
+                    </div>
+                `;
+                html += renderPollSection(dayNum, d);
+            } else if (d.type === 'ooo') {
+                html += `
+                    <div class="p-6 rounded-3xl bg-gradient-to-br from-[#FFF9DB] to-[#F5E6B3] border-2 border-[#E5B94C] text-center space-y-3">
+                        <div class="text-5xl">🥟🎄☕✨</div>
+                        <div class="text-xl font-black text-[#8E1F2F]">OUT OF OFFICE • WIGILIA 2026</div>
+                        <p class="text-sm font-bold text-slate-700 max-w-md mx-auto">
+                            Wszystkie elfy otrzymały wolne, renifery odpoczywają, a my siedzimy przy świątecznym stole. Wesołych Świąt!
+                        </p>
+                    </div>
+                `;
+            }
+
+            if (d.rebusId) {
+                const rebus = REBUSES.find((r) => r.id === d.rebusId);
+                if (rebus) {
+                    html += `<div class="pt-2">${renderSingleRebusCard(rebus)}</div>`;
+                }
+            }
+
+            body.innerHTML = html;
+            bindDayModalEvents(dayNum, d, body);
+            document.getElementById('day-modal').classList.add('open');
+        }
+
+        function bindDayModalEvents(dayNum, d, body) {
+            bindRebusEvents(body);
+
+            // Ankiety (multi-vote)
+            body.querySelectorAll('[data-poll-opt]').forEach((btn) => {
+                btn.addEventListener('click', async () => {
+                    const opt = btn.dataset.pollOpt;
+                    const targetInput = body.querySelector('#poll-target-input');
+                    const target = targetInput ? targetInput.value.trim() : '';
+                    await saveSharedEntry({
+                        entryType: 'poll',
+                        day: dayNum,
+                        option: opt,
+                        user: getActorName(),
+                        target
+                    });
+                    showToast('Twój głos został zapisany na żywo! ✨');
+                });
+            });
+
+            const customPollForm = body.querySelector('#poll-custom-form');
+            if (customPollForm) {
+                customPollForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const inp = body.querySelector('#poll-custom-input');
+                    const targetInput = body.querySelector('#poll-target-input');
+                    const val = inp ? inp.value.trim() : '';
+                    const target = targetInput ? targetInput.value.trim() : '';
+                    if (!val) return;
+                    if (inp) inp.value = '';
+                    await saveSharedEntry({
+                        entryType: 'poll',
+                        day: dayNum,
+                        option: '✨ ' + val,
+                        user: getActorName(),
+                        target
+                    });
+                    showToast('Dodano Twoją własną propozycję! 🎉');
+                });
+            }
+
+            // Bingo (3 grudnia) – zaznaczenia indywidualne w localStorage, wynik w Firestore
+            body.querySelectorAll('[data-bingo-idx]').forEach((cell) => {
+                cell.addEventListener('click', () => {
+                    const idx = Number(cell.dataset.bingoIdx);
+                    if (myBingoChecked.has(idx)) myBingoChecked.delete(idx);
+                    else myBingoChecked.add(idx);
+                    persistPersonalState();
+                    openDayModal(dayNum);
+                });
+            });
+
+            const saveBingoBtn = body.querySelector('#save-bingo-btn');
+            if (saveBingoBtn) {
+                saveBingoBtn.addEventListener('click', async () => {
+                    const count = myBingoChecked.size;
+                    const rank = getBingoRank(count);
+                    const user = getActorName();
+                    await saveSharedEntry({
+                        entryType: 'bingo',
+                        user,
+                        count,
+                        rank
+                    });
+                    launchConfetti(55);
+                    showToast(`Zapisano wynik Bingo (${count}/10 – ${rank})! 🎯`);
+                });
+            }
+
+            // Klub ECO-Mistrza (4 grudnia)
+            const joinEcoBtn = body.querySelector('#join-eco-btn');
+            if (joinEcoBtn) {
+                joinEcoBtn.addEventListener('click', async () => {
+                    const user = getActorName();
+                    if (!appState.ecoList.some((e) => e.user === user)) {
+                        await saveSharedEntry({
+                            entryType: 'eco',
+                            user
+                        });
+                    }
+                    launchConfetti(60);
+                    showToast('Witaj w Klubie Trybu ECO-Mistrza! 🔋💛');
+                });
+            }
+
+            // Kupon na nicnierobienie (6 i 20 grudnia)
+            const redeemCouponBtn = body.querySelector('#redeem-coupon-btn');
+            if (redeemCouponBtn) {
+                redeemCouponBtn.addEventListener('click', () => {
+                    launchConfetti(75);
+                    showToast('Kupon zrealizowany! Miłego, w 100% zasłużonego relaksu! 🛋️☕');
+                });
+            }
+
+            // Zwykła tablica (7, 16 grudnia)
+            const boardForm = body.querySelector('#board-form');
+            if (boardForm) {
+                boardForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const txtEl = body.querySelector('#board-text');
+                    const txt = txtEl ? txtEl.value.trim() : '';
+                    if (!txt) return;
+                    txtEl.value = '';
+                    await saveSharedEntry({
+                        entryType: 'board',
+                        day: dayNum,
+                        user: getActorName(),
+                        target: '',
+                        text: txt,
+                        likes: 0,
+                        laughs: 0,
+                        trees: 0
+                    });
+                    showToast('Wpis dodany na wspólną tablicę! ✨');
+                });
+            }
+
+            // Tablica doceniania / supermocy (8, 17 grudnia)
+            const pairForm = body.querySelector('#pair-board-form');
+            if (pairForm) {
+                pairForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const targetEl = body.querySelector('#pair-target');
+                    const textEl = body.querySelector('#pair-text');
+                    const target = targetEl ? targetEl.value.trim() : '';
+                    const text = textEl ? textEl.value.trim() : '';
+                    if (!target || !text) {
+                        showToast('Wpisz proszę zarówno imię osoby, jak i wiadomość! 💛');
+                        return;
+                    }
+                    targetEl.value = '';
+                    textEl.value = '';
+                    await saveSharedEntry({
+                        entryType: 'board',
+                        day: dayNum,
+                        user: getActorName(),
+                        target,
+                        text,
+                        likes: 0,
+                        laughs: 0,
+                        trees: 0
+                    });
+                    launchConfetti(40);
+                    showToast('Dobre słowo poszło w świat! ❤️');
+                });
+            }
+
+            // Tablica nominacji ról (10 grudnia)
+            const roleForm = body.querySelector('#role-board-form');
+            if (roleForm) {
+                roleForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const role = body.querySelector('#role-select')?.value || '';
+                    const personEl = body.querySelector('#role-person');
+                    const noteEl = body.querySelector('#role-note');
+                    const person = personEl ? personEl.value.trim() : '';
+                    const note = noteEl ? noteEl.value.trim() : '';
+                    if (!person) {
+                        showToast('Wpisz imię osoby z ekipy People! 🎭');
+                        return;
+                    }
+                    personEl.value = '';
+                    if (noteEl) noteEl.value = '';
+                    await saveSharedEntry({
+                        entryType: 'board',
+                        day: dayNum,
+                        user: getActorName(),
+                        target: person,
+                        text: role + (note ? `\n„${note}”` : ''),
+                        likes: 0,
+                        laughs: 0,
+                        trees: 0
+                    });
+                    showToast(`Nominacja dla ${person} zapisana! 🎭`);
+                });
+            }
+
+            // Reakcje na tablicach
+            body.querySelectorAll('[data-react]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    reactToSharedEntry(btn.dataset.item, btn.dataset.react);
+                });
+            });
+
+            // Barometr Energii – suwak 1–100% (11 grudnia)
+            const energySlider = body.querySelector('#energy-slider');
+            const energySliderVal = body.querySelector('#energy-slider-val');
+            const energySliderDesc = body.querySelector('#energy-slider-desc');
+            if (energySlider) {
+                energySlider.addEventListener('input', () => {
+                    const val = Number(energySlider.value);
+                    selectedEnergyValue = val;
+                    if (energySliderVal) energySliderVal.textContent = `${val}%`;
+                    if (energySliderDesc) energySliderDesc.textContent = getEnergyLabel(val);
+                });
+            }
+
+            const energyForm = body.querySelector('#energy-form');
+            if (energyForm) {
+                energyForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const value = energySlider ? Number(energySlider.value) : selectedEnergyValue;
+                    selectedEnergyValue = value;
+                    const statusEl = body.querySelector('#energy-status');
+                    const status = statusEl ? statusEl.value.trim() : '';
+                    if (statusEl) statusEl.value = '';
+                    await saveSharedEntry({
+                        entryType: 'energy',
+                        user: getActorName(),
+                        value,
+                        status
+                    });
+                    showToast(`Zapisano Twoją energię: ${value}%! ⚡`);
+                });
+            }
+
+            // Benefit na 2027 (18 grudnia)
+            const addBenefit = async (text) => {
+                await saveSharedEntry({
+                    entryType: 'benefit',
+                    user: getActorName(),
+                    text
+                });
+                launchConfetti(50);
+                showToast('Odbierasz imienny Kupon na 2027! 🎟️✨');
+            };
+            body.querySelectorAll('[data-benefit-opt]').forEach((btn) => {
+                btn.addEventListener('click', () => addBenefit(btn.dataset.benefitOpt));
+            });
+            const benefitForm = body.querySelector('#benefit-custom-form');
+            if (benefitForm) {
+                benefitForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const inp = body.querySelector('#benefit-custom-input');
+                    const val = inp ? inp.value.trim() : '';
+                    if (!val) return;
+                    inp.value = '';
+                    await addBenefit('✨ ' + val);
+                });
+            }
+
+            // Przesilenie Zimowe – Magiczna Kula Śnieżna (21 grudnia)
+            const shakeBtn = body.querySelector('#shake-globe-btn');
+            if (shakeBtn) {
+                shakeBtn.addEventListener('click', async () => {
+                    const globe = body.querySelector('#snow-globe-icon');
+                    if (globe) {
+                        globe.classList.remove('globe-shake');
+                        void globe.offsetWidth;
+                        globe.classList.add('globe-shake');
+                    }
+                    const fortune = SOLSTICE_FORTUNES[Math.floor(Math.random() * SOLSTICE_FORTUNES.length)];
+                    const user = getActorName();
+                    const x = 10 + Math.round(Math.random() * 80);
+                    const y = 16 + Math.round(Math.random() * 68);
+
+                    launchConfetti(55);
+                    showToast(`⭐ Zapalono Twoją gwiazdę! ${fortune}`);
+                    await saveSharedEntry({
+                        entryType: 'solstice',
+                        user,
+                        fortune,
+                        x,
+                        y
+                    });
+                });
+            }
+
+            body.querySelectorAll('[data-star-id]').forEach((starBtn) => {
+                starBtn.addEventListener('click', () => {
+                    const s = appState.solsticeStars.find((item) => String(item.id) === String(starBtn.dataset.starId));
+                    const preview = body.querySelector('#solstice-fortune-preview');
+                    if (s && preview) {
+                        preview.textContent = `⭐ ${s.user}: ${s.fortune}`;
+                        preview.classList.remove('hidden');
+                    }
+                });
+            });
+        }
+
+        function closeDayModal() {
+            activeModalDay = null;
+            document.getElementById('day-modal').classList.remove('open');
+        }
+
+        function refreshAllUI() {
+            renderCalendar();
+            if (activeModalDay !== null) {
+                openDayModal(activeModalDay);
+            }
+            if (document.getElementById('rebus-modal').classList.contains('open')) {
+                renderRebusModal();
+            }
+        }
+
+        // =========================================================================
+        // 6. PSOTNY ELF-BIEGACZ + 3 PEŁNOEKRANOWE AKCJE CIEKAWSKIEGO ELFA
+        // =========================================================================
+        function initRunnerElf() {
+            const elf = document.getElementById('runner-elf');
+            if (!elf) return;
+            let x = -130;
+            function tick() {
+                x += 1.35;
+                if (x > window.innerWidth + 140) x = -130;
+                elf.style.left = x + 'px';
+                requestAnimationFrame(tick);
+            }
+            tick();
+
+            elf.addEventListener('click', () => {
+                elf.classList.remove('runner-bob');
+                elf.classList.add('runner-flip');
+                launchConfetti(45);
+                showToast('Fikołek Elfa z prezentem ASEC! 🧝‍♂️🎁');
+                setTimeout(() => {
+                    elf.classList.remove('runner-flip');
+                    elf.classList.add('runner-bob');
+                }, 700);
+            });
+        }
+
+        function scheduleElfTimer(fn, ms) {
+            const id = setTimeout(fn, ms);
+            elfActionTimers.push(id);
+            return id;
+        }
+
+        function stopCurrentElfAction() {
+            elfActionTimers.forEach((id) => clearTimeout(id));
+            elfActionTimers = [];
+            document.body.classList.remove('elf-glitch-hit');
+            const layer = document.getElementById('elf-show-layer');
+            if (layer) layer.innerHTML = '';
+            isElfActionRunning = false;
+        }
+
+        function attachOverlayCloseButton(layer) {
+            const closeBtn = document.createElement('button');
+            closeBtn.type = 'button';
+            closeBtn.className = 'elf-close-overlay-btn';
+            closeBtn.textContent = '✕ Zamknij';
+            closeBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                stopCurrentElfAction();
+            });
+            layer.appendChild(closeBtn);
+        }
+
+        // AKCJA 1: Wielka Śnieżyca i Elf-Wycieraczka / Mini-Pług ASEC (~5 s)
+        function runElfActionBlizzard() {
+            const layer = document.getElementById('elf-show-layer');
+            if (!layer) { isElfActionRunning = false; return; }
+            layer.innerHTML = '';
+            attachOverlayCloseButton(layer);
+
+            const snowball = document.createElement('div');
+            snowball.className = 'elf-snowball-hit';
+            snowball.innerHTML = `
+                <svg viewBox="0 0 160 160" width="180" height="180" fill="none" aria-hidden="true">
+                    <circle cx="80" cy="80" r="62" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="6"/>
+                    <circle cx="62" cy="58" r="14" fill="#E0F2FE"/>
+                    <circle cx="102" cy="96" r="10" fill="#E0F2FE"/>
+                    <path d="M80 4 L86 24 M156 80 L136 86 M80 156 L74 136 M4 80 L24 74" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+                </svg>
+            `;
+            layer.appendChild(snowball);
+
+            const frost = document.createElement('div');
+            frost.className = 'elf-frost-curtain';
+            let flakesMarkup = '';
+            for (let i = 0; i < 40; i++) {
+                const lx = Math.round(Math.random() * 96);
+                const ly = Math.round(Math.random() * 94);
+                const sz = 18 + Math.round(Math.random() * 26);
+                flakesMarkup += `<span style="position:absolute;left:${lx}%;top:${ly}%;font-size:${sz}px;opacity:0.88;">❄️</span>`;
+            }
+            frost.innerHTML = flakesMarkup + `
+                <div class="absolute inset-0 flex items-center justify-center px-4">
+                    <div id="blizzard-banner" class="px-6 py-4 rounded-3xl bg-white/95 border-2 border-[#004FB6] shadow-2xl text-center">
+                        <div class="text-3xl mb-1">❄️🌨️❄️</div>
+                        <div class="text-base sm:text-xl font-black text-[#002F73]">UPS! ZASYPANY KALENDARZ!</div>
+                        <div class="text-xs sm:text-sm font-bold text-slate-600 mt-0.5">Uruchamiam świąteczne wycieraczki i mini-pług ASEC...</div>
+                    </div>
+                </div>
+            `;
+            layer.appendChild(frost);
+
+            scheduleElfTimer(() => {
+                frost.classList.add('active');
+            }, 420);
+
+            scheduleElfTimer(() => {
+                const wiperL = document.createElement('div');
+                wiperL.className = 'elf-wiper-arm elf-wiper-left';
+                const wiperR = document.createElement('div');
+                wiperR.className = 'elf-wiper-arm elf-wiper-right';
+
+                const plow = document.createElement('div');
+                plow.className = 'elf-mini-plow';
+                plow.innerHTML = `
+                    <svg viewBox="0 0 190 104" width="184" height="100" fill="none" aria-hidden="true">
+                        <path d="M138 42 Q178 48 184 82 L138 82 Z" fill="#FFD900" stroke="#004FB6" stroke-width="3"/>
+                        <rect x="34" y="42" width="106" height="40" rx="10" fill="#004FB6" stroke="#FFD900" stroke-width="3"/>
+                        <rect x="52" y="54" width="54" height="18" rx="4" fill="#FFD900"/>
+                        <text x="79" y="67" text-anchor="middle" fill="#004FB6" font-size="11" font-weight="900">ASEC</text>
+                        <circle cx="88" cy="28" r="14" fill="#FFEDD5"/>
+                        <circle cx="93" cy="26" r="2.2" fill="#1F2933"/>
+                        <path d="M72 20 Q88 2 108 12 L98 22 Z" fill="#174638"/>
+                        <circle cx="108" cy="12" r="4.5" fill="#FFD900"/>
+                        <rect x="44" y="30" width="12" height="12" rx="4" fill="#FFD900" stroke="#8E1F2F" stroke-width="2"/>
+                        <circle cx="58" cy="84" r="15" fill="#1F2933" stroke="#E2E8F0" stroke-width="3"/>
+                        <circle cx="116" cy="84" r="15" fill="#1F2933" stroke="#E2E8F0" stroke-width="3"/>
+                    </svg>
+                `;
+
+                layer.appendChild(wiperL);
+                layer.appendChild(wiperR);
+                layer.appendChild(plow);
+
+                const banner = layer.querySelector('#blizzard-banner');
+                if (banner) {
+                    banner.innerHTML = `
+                        <div class="text-2xl mb-1">🧝‍♂️❄️🚜</div>
+                        <div class="text-base sm:text-xl font-black text-[#002F73]">Przepraszam, trochę mnie poniosło! ❄️🚜</div>
+                    `;
+                }
+
+                scheduleElfTimer(() => {
+                    frost.classList.add('clearing');
+                }, 1300);
+            }, 1250);
+
+            scheduleElfTimer(() => {
+                stopCurrentElfAction();
+                showToast('Przepraszam, trochę mnie poniosło! ❄️🚜');
+            }, 4950);
+        }
+
+        // AKCJA 2: Desant prezentów ASEC na spadochronach (~7 s)
+        function runElfActionParachutes() {
+            const layer = document.getElementById('elf-show-layer');
+            if (!layer) { isElfActionRunning = false; return; }
+            layer.innerHTML = '';
+            attachOverlayCloseButton(layer);
+
+            const radioBanner = document.createElement('div');
+            radioBanner.className = 'fixed top-14 left-1/2 -translate-x-1/2 z-[10004] px-5 py-3 rounded-2xl bg-[#FFFDF8] text-[#002F73] border-2 border-[#FFD900] shadow-2xl flex items-center gap-3 max-w-[92%]';
+            radioBanner.innerHTML = `
+                <span class="text-2xl">📻🧝‍♂️</span>
+                <div class="text-xs sm:text-sm font-black">
+                    „Baza, tu Elf! Ekipa People potrzebuje natychmiastowego zrzutu morale!”
+                    <span class="block text-[11px] font-bold text-[#8E1F2F]">Klikaj spadające prezenty ASEC, aby otworzyć komplementy!</span>
+                </div>
+            `;
+            layer.appendChild(radioBanner);
+
+            const sleigh = document.createElement('div');
+            sleigh.className = 'elf-sleigh-fly';
+            sleigh.innerHTML = `
+                <svg viewBox="0 0 320 110" width="290" height="100" fill="none" aria-hidden="true">
+                    <path d="M4 74 Q42 66 74 74" stroke="#FFD900" stroke-width="4" stroke-dasharray="6 6" stroke-linecap="round"/>
+                    <text x="14" y="64" font-size="18">✨</text>
+                    <path d="M56 78 C66 94 134 94 150 76" stroke="#FFD900" stroke-width="4.5" stroke-linecap="round"/>
+                    <path d="M62 42 L136 48 L128 76 L72 76 Z" fill="#8E1F2F" stroke="#FFD900" stroke-width="2.5"/>
+                    <circle cx="96" cy="30" r="12" fill="#FFEDD5"/>
+                    <path d="M84 24 Q96 8 112 18 L104 26 Z" fill="#8E1F2F"/>
+                    <rect x="86" y="27" width="19" height="5" rx="2" fill="#0F172A"/>
+                    <line x1="136" y1="54" x2="218" y2="54" stroke="#FFD900" stroke-width="2.5"/>
+                    <ellipse cx="212" cy="58" rx="18" ry="11" fill="#B45309"/>
+                    <circle cx="228" cy="44" r="10" fill="#B45309"/>
+                    <rect x="223" y="40" width="14" height="5" rx="2" fill="#0F172A"/>
+                    <circle cx="238" cy="46" r="3" fill="#E11D48"/>
+                    <ellipse cx="268" cy="54" rx="18" ry="11" fill="#92400E"/>
+                    <circle cx="284" cy="40" r="10" fill="#92400E"/>
+                    <rect x="279" y="36" width="14" height="5" rx="2" fill="#0F172A"/>
+                    <circle cx="294" cy="42" r="3.5" fill="#E11D48"/>
+                </svg>
+            `;
+            layer.appendChild(sleigh);
+
+            const giftCount = 12;
+            for (let i = 0; i < giftCount; i++) {
+                const giftBtn = document.createElement('button');
+                giftBtn.type = 'button';
+                giftBtn.className = 'elf-parachute-gift';
+                const leftPct = 6 + ((i * 7.6 + Math.random() * 4) % 86);
+                const delayMs = 280 + i * 230;
+                const durSec = (4.4 + Math.random() * 1.4).toFixed(2);
+                giftBtn.style.left = `${leftPct}%`;
+                giftBtn.style.animationDelay = `${delayMs}ms`;
+                giftBtn.style.animationDuration = `${durSec}s`;
+                giftBtn.title = 'Kliknij prezent ASEC!';
+                giftBtn.innerHTML = `
+                    <svg viewBox="0 0 86 106" width="76" height="94" fill="none" aria-hidden="true">
+                        <path d="M10 38 C10 12 76 12 76 38 Z" fill="#FFFDF8" stroke="#004FB6" stroke-width="2.5"/>
+                        <path d="M28 38 C28 16 58 16 58 38 Z" fill="#FFD900"/>
+                        <line x1="14" y1="38" x2="28" y2="62" stroke="#E2E8F0" stroke-width="1.8"/>
+                        <line x1="43" y1="38" x2="43" y2="62" stroke="#E2E8F0" stroke-width="1.8"/>
+                        <line x1="72" y1="38" x2="58" y2="62" stroke="#E2E8F0" stroke-width="1.8"/>
+                        <rect x="19" y="60" width="48" height="36" rx="6" fill="#FFD900" stroke="#004FB6" stroke-width="2.5"/>
+                        <rect x="40.5" y="60" width="5" height="36" fill="#004FB6"/>
+                        <rect x="19" y="75.5" width="48" height="5" fill="#004FB6"/>
+                        <text x="43" y="82" text-anchor="middle" fill="#004FB6" font-size="10" font-weight="900">ASEC</text>
+                    </svg>
+                `;
+
+                giftBtn.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    const rect = giftBtn.getBoundingClientRect();
+                    const msg = PARACHUTE_COMPLIMENTS[Math.floor(Math.random() * PARACHUTE_COMPLIMENTS.length)];
+                    giftBtn.remove();
+                    launchConfetti(32);
+
+                    const pop = document.createElement('div');
+                    pop.className = 'elf-compliment-pop px-4 py-2 rounded-2xl bg-[#FFFDF8] text-[#002F73] border-2 border-[#FFD900] shadow-2xl text-xs sm:text-sm font-black whitespace-nowrap';
+                    pop.style.left = `${Math.min(window.innerWidth - 140, Math.max(140, rect.left + rect.width / 2))}px`;
+                    pop.style.top = `${Math.min(window.innerHeight - 80, Math.max(60, rect.top + 16))}px`;
+                    pop.textContent = msg;
+                    document.body.appendChild(pop);
+                    setTimeout(() => pop.remove(), 2350);
+                });
+
+                layer.appendChild(giftBtn);
+            }
+
+            scheduleElfTimer(() => {
+                stopCurrentElfAction();
+            }, 7200);
+        }
+
+        // AKCJA 3: Świąteczny „Blue Screen” ASEC (~5,5 s)
+        function runElfActionBlueScreen() {
+            const layer = document.getElementById('elf-show-layer');
+            if (!layer) { isElfActionRunning = false; return; }
+            layer.innerHTML = '';
+            attachOverlayCloseButton(layer);
+
+            document.body.classList.add('elf-glitch-hit');
+            scheduleElfTimer(() => document.body.classList.remove('elf-glitch-hit'), 320);
+
+            const bsod = document.createElement('div');
+            bsod.className = 'elf-bsod-screen';
+            bsod.innerHTML = `
+                <div class="max-w-2xl w-full space-y-5 text-left">
+                    <div class="text-5xl sm:text-7xl font-black tracking-tight">🎅 :(</div>
+                    <div class="text-lg sm:text-2xl font-black leading-snug">
+                        Wykryto krytyczny błąd w ASEC: Zbyt niski poziom pierników i świątecznego luzu w organizmie.
+                    </div>
+                    <div class="text-sm sm:text-lg font-bold text-[#FFFDF8]">
+                        Trwa awaryjne doładowywanie dobrego humoru…
+                    </div>
+                    <div class="p-4 rounded-2xl bg-[#002F73] border-2 border-[#FFD900] space-y-2.5">
+                        <div class="flex items-center justify-between text-xs sm:text-sm font-black">
+                            <span>ŁADOWANIE PIERNIKÓW I KAWY:</span>
+                            <span id="bsod-pct">0%</span>
+                        </div>
+                        <div class="w-full h-3 rounded-full bg-[#001B44] overflow-hidden">
+                            <div id="bsod-bar" class="h-full bg-[#FFD900] transition-all duration-300" style="width:0%"></div>
+                        </div>
+                        <div id="bsod-icons" class="text-xl sm:text-2xl tracking-widest min-h-[34px] break-all"></div>
+                    </div>
+                    <div id="bsod-done-banner" class="hidden p-4 rounded-2xl bg-[#174638] border-2 border-[#FFD900] text-center text-lg sm:text-2xl font-black text-[#FFD900] shadow-xl">
+                        System People naprawiony! 🎄✅
+                    </div>
+                    <div class="text-xs sm:text-sm text-[#FDE68A]/90 font-bold">
+                        STOP_CODE: LOW_PIERNIK_LEVEL_IN_ASEC (0x2026PEOPLEMAS)
+                    </div>
+                </div>
+            `;
+            layer.appendChild(bsod);
+
+            scheduleElfTimer(() => {
+                bsod.classList.add('visible');
+                const pctEl = bsod.querySelector('#bsod-pct');
+                const barEl = bsod.querySelector('#bsod-bar');
+                const iconsEl = bsod.querySelector('#bsod-icons');
+                const doneBanner = bsod.querySelector('#bsod-done-banner');
+                const barIcons = ['🍪', '☕', '🍪', '☕', '🍪', '☕', '🍪', '☕', '🍪', '☕'];
+
+                for (let step = 1; step <= 10; step++) {
+                    scheduleElfTimer(() => {
+                        const pct = step * 10;
+                        if (pctEl) pctEl.textContent = `${pct}%`;
+                        if (barEl) barEl.style.width = `${pct}%`;
+                        if (iconsEl) iconsEl.textContent = barIcons.slice(0, step).join(' ');
+
+                        if (step === 10) {
+                            launchConfetti(95);
+                            if (doneBanner) doneBanner.classList.remove('hidden');
+                            scheduleElfTimer(() => {
+                                bsod.classList.remove('visible');
+                                scheduleElfTimer(() => {
+                                    stopCurrentElfAction();
+                                    showToast('System People naprawiony! 🎄✅');
+                                }, 280);
+                            }, 1350);
+                        }
+                    }, step * 350);
+                }
+            }, 300);
+        }
+
+        function triggerCuriousElf() {
+            if (isElfActionRunning) {
+                showToast('Chwileczkę! Ciekawski Elf jeszcze kończy poprzednią niespodziankę! ✨');
+                return;
+            }
+            isElfActionRunning = true;
+
+            const peekBtn = document.getElementById('peeking-elf-btn');
+            const leftSlot = document.getElementById('peek-left-slot');
+            const rightSlot = document.getElementById('peek-right-slot');
+            if (peekBtn && leftSlot && rightSlot) {
+                elfOnRight = !elfOnRight;
+                if (elfOnRight) rightSlot.prepend(peekBtn);
+                else leftSlot.appendChild(peekBtn);
+            }
+
+            const actions = [runElfActionBlizzard, runElfActionParachutes, runElfActionBlueScreen];
+            const currentIdx = elfActionIndex % actions.length;
+            elfActionIndex = (elfActionIndex + 1) % actions.length;
+
+            const nextHint = document.getElementById('elf-next-hint');
+            if (nextHint) {
+                nextHint.textContent = `Niespodzianka ${(elfActionIndex % 3) + 1}/3`;
+            }
+
+            actions[currentIdx]();
+        }
+
+        window.triggerCuriousElf = triggerCuriousElf;
+
+        // =========================================================================
+        // 7. LOGO, RESET I SYNCHRONICZNA INICJALIZACJA UI (initApp)
+        // =========================================================================
+        function applyCustomLogo(dataUrl) {
+            const defWrap = document.getElementById('default-logo-wrap');
+            const img = document.getElementById('custom-logo-preview');
+            const resetBtn = document.getElementById('reset-logo-btn');
+            if (dataUrl && img && defWrap && resetBtn) {
+                img.src = dataUrl;
+                img.classList.remove('hidden');
+                defWrap.classList.add('hidden');
+                resetBtn.classList.remove('hidden');
+            }
+        }
+
+        function resetToDefaultLogo() {
+            safeLocalRemove(LOGO_KEY);
+            document.getElementById('custom-logo-preview')?.classList.add('hidden');
+            document.getElementById('default-logo-wrap')?.classList.remove('hidden');
+            document.getElementById('reset-logo-btn')?.classList.add('hidden');
+        }
+
+        function updateModeButtons() {
+            const previewBtn = document.getElementById('mode-preview-btn');
+            const decBtn = document.getElementById('mode-december-btn');
+            if (!previewBtn || !decBtn) return;
+            if (currentMode === 'preview') {
+                previewBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold transition bg-[#174638] text-white shadow cursor-pointer';
+                decBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold transition text-slate-600 hover:text-slate-900 cursor-pointer';
+            } else {
+                decBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold transition bg-[#8E1F2F] text-white shadow cursor-pointer';
+                previewBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold transition text-slate-600 hover:text-slate-900 cursor-pointer';
+            }
+        }
+
+        function initApp() {
+            loadLocalState();
+            initSnowAndLights();
+            initRunnerElf();
+            renderCalendar();
+            updateModeButtons();
+
+            // Event delegation na #calendar-root – gwarantuje niezawodne otwieranie wszystkich 24 okienek
+            document.getElementById('calendar-root').addEventListener('click', (e) => {
+                const card = e.target.closest('.door-card[data-day]');
+                if (!card) return;
+                openDayModal(Number(card.dataset.day));
+            });
+
+            // Zapis imienia
+            document.getElementById('user-name-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const val = document.getElementById('user-name-input').value.trim();
+                currentUserName = val;
+                if (val) {
+                    safeLocalSet(NAME_KEY, val);
+                    showToast(`Cześć, ${val}! Miłej zabawy w Peoplemas 2026! 🎅`);
+                } else {
+                    safeLocalRemove(NAME_KEY);
+                    showToast('Wyczyszczono imię.');
+                }
+                updateNameGreeting();
+            });
+
+            // Logo
+            const logoInput = document.getElementById('logo-file-input');
+            document.getElementById('upload-logo-btn').addEventListener('click', () => logoInput.click());
+            logoInput.addEventListener('change', (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const dataUrl = String(reader.result || '');
+                    safeLocalSet(LOGO_KEY, dataUrl);
+                    applyCustomLogo(dataUrl);
+                    showToast('Wgrano własne logo firmy! 🖼️');
+                };
+                reader.readAsDataURL(file);
+            });
+            document.getElementById('reset-logo-btn').addEventListener('click', () => {
+                resetToDefaultLogo();
+                showToast('Przywrócono domyślne logo Aviva ASEC.');
+            });
+
+            // Przełącznik trybu Podgląd vs Grudniowy
+            document.getElementById('mode-preview-btn').addEventListener('click', () => {
+                currentMode = 'preview';
+                updateModeButtons();
+                renderCalendar();
+                showToast('Tryb Podglądu: wszystkie 24 okienka otwarte! 👀');
+            });
+            document.getElementById('mode-december-btn').addEventListener('click', () => {
+                currentMode = 'december';
+                updateModeButtons();
+                renderCalendar();
+                showToast('Tryb Grudniowy: okienka odblokowują się zgodnie z datą! 📅');
+            });
+
+            // Modale dnia i rebusów
+            document.getElementById('close-day-modal').addEventListener('click', closeDayModal);
+            document.getElementById('close-day-modal-bottom').addEventListener('click', closeDayModal);
+            document.getElementById('day-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'day-modal') closeDayModal();
+            });
+
+            const openRebuses = () => {
+                renderRebusModal();
+                document.getElementById('rebus-modal').classList.add('open');
+            };
+            const closeRebuses = () => document.getElementById('rebus-modal').classList.remove('open');
+            document.getElementById('open-rebuses-btn').addEventListener('click', openRebuses);
+            document.getElementById('close-rebus-modal').addEventListener('click', closeRebuses);
+            document.getElementById('close-rebus-modal-bottom').addEventListener('click', closeRebuses);
+            document.getElementById('rebus-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'rebus-modal') closeRebuses();
+            });
+
+            // Reset danych testowych (wielokrotny)
+            const resetModal = document.getElementById('reset-modal');
+            const closeReset = () => resetModal.classList.remove('open');
+            document.getElementById('resetBtn').addEventListener('click', () => resetModal.classList.add('open'));
+            document.getElementById('close-reset-modal').addEventListener('click', closeReset);
+            document.getElementById('cancel-reset-btn').addEventListener('click', closeReset);
+            resetModal.addEventListener('click', (e) => {
+                if (e.target.id === 'reset-modal') closeReset();
+            });
+            document.getElementById('confirm-reset-btn').addEventListener('click', async () => {
+                if (fbReady && fbEntriesCol && fbAuth && fbAuth.currentUser) {
+                    try {
+                        const snap = await getDocs(fbEntriesCol);
+                        await Promise.all(snap.docs.map((docSnap) => deleteDoc(docSnap.ref)));
+                    } catch (err) {
+                        console.warn('Nie udało się wyczyścić części dokumentów w chmurze:', err);
+                    }
+                }
+                sharedEntries = [];
+                personalState = createEmptyPersonalState();
+                myBingoChecked = new Set();
+                currentUserName = '';
+                const nameInp = document.getElementById('user-name-input');
+                if (nameInp) nameInp.value = '';
+                safeLocalRemove(NAME_KEY);
+                safeLocalRemove(PERSONAL_STORAGE_KEY);
+                safeLocalRemove(FALLBACK_SHARED_KEY);
+                updateNameGreeting();
+                rebuildAppState();
+                closeReset();
+                closeDayModal();
+                refreshAllUI();
+                showToast('Wszystkie dane testowe (wspólne i lokalne) zostały wyczyszczone! 🔄✨');
+            });
+
+            // CIEKAWSKI ELF (cały pasek + przycisk w środku)
+            const peekZone = document.getElementById('peek-zone');
+            const peekBtn = document.getElementById('peeking-elf-btn');
+            if (peekBtn) {
+                peekBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    triggerCuriousElf();
+                });
+            }
+            if (peekZone) {
+                peekZone.addEventListener('click', () => triggerCuriousElf());
+                peekZone.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        triggerCuriousElf();
+                    }
+                });
+            }
+
+            // Wyskakujący Elf w prawym dolnym rogu
+            const cornerBox = document.getElementById('popup-elf');
+            const jokeEl = document.getElementById('corner-elf-joke');
+            const nextJoke = () => {
+                elfJokeIdx = (elfJokeIdx + 1) % ELF_JOKES.length;
+                if (jokeEl) jokeEl.textContent = ELF_JOKES[elfJokeIdx];
+            };
+            document.getElementById('summon-elf-btn').addEventListener('click', () => {
+                nextJoke();
+                cornerBox.classList.add('visible');
+            });
+            document.getElementById('corner-elf-btn').addEventListener('click', nextJoke);
+            document.getElementById('corner-elf-close').addEventListener('click', () => {
+                cornerBox.classList.remove('visible');
+            });
+            setTimeout(() => { cornerBox.classList.add('visible'); }, 2200);
+
+            // Klawisz Escape zamyka modale i ewentualny overlay Elfa
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeDayModal();
+                    closeRebuses();
+                    closeReset();
+                    if (isElfActionRunning) stopCurrentElfAction();
+                }
+            });
+
+            // Dopiero po pełnym uruchomieniu UI łączymy się asynchronicznie z Firebase
+            initFirebase();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
